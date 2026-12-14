@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>iSoft Store - متجر الأدوات والتفعيلات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #070b14;
+            --bg-card: #111827;
+            --bg-card-hover: #1a2336;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.35);
+            --accent: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 90px;
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 12px var(--primary-glow); }
+            50% { box-shadow: 0 0 22px var(--primary-glow); }
+        }
+
+        .fade-in { animation: fadeIn 0.3s ease forwards; }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(7, 11, 20, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6, #10b981);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 18px;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 900;
+            background: linear-gradient(to left, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .admin-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .admin-btn:hover { color: #fff; border-color: var(--primary); }
+
+        .container {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* Search Box */
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 13px 42px 13px 16px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: 0.25s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* Two Main Tabs Only (No "All") */
+        .main-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 13px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
+        }
+
+        /* Tool Folder Grid (2 columns like app store) */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .tool-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 18px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(59, 130, 246, 0.45);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        }
+
+        .tool-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .tool-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .tool-count {
+            font-size: 11px;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        /* Back Bar inside a Tool */
+        .back-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+
+        .back-btn {
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #60a5fa;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Package List inside Tool */
+        .pkg-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .pkg-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .pkg-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        .pkg-info h4 {
+            font-size: 14px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .pkg-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .pkg-action {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .price-tag {
+            font-size: 15px;
+            font-weight: 900;
+            color: #34d399;
+        }
+
+        .order-btn {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* Pages */
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.3s ease; }
+
+        .sec-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #e2e8f0;
+            margin: 10px 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .box-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .form-control {
+            width: 100%;
+            background: #070b14;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-control:focus { border-color: var(--primary); }
+
+        .btn-full {
+            width: 100%;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: #fff;
+            border: none;
+            padding: 13px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            animation: pulseGlow 3s infinite;
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+            animation: none;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(11, 17, 30, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 14px;
+            z-index: 45;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .nav-item i { font-size: 18px; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item.whatsapp { color: #10b981; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(6px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal-box {
+            background: #111827;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        .close-btn {
+            background: rgba(255,255,255,0.06);
+            border: none;
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .vf-box {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px dashed rgba(59, 130, 246, 0.5);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            margin: 14px 0;
+        }
+
+        .vf-num {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            color: #fff;
+            margin: 6px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .copy-btn {
+            background: var(--primary);
+            border: none;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="brand">
+            <div class="brand-logo">iS</div>
+            <div>
+                <div class="brand-title">iSoft Store</div>
+                <div style="font-size: 10px; color: var(--text-muted);">تفعيلات وإيجار أدوات السوفت وير</div>
+            </div>
+        </div>
+        <button class="admin-btn" onclick="openModal('adminModal')" title="لوحة الإدارة">
+            <i class="fas fa-shield-halved"></i>
+        </button>
+    </header>
+
+    <div class="container">
+
+        <!-- PAGE 1: STORE -->
+        <div id="page-home" class="page active">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" oninput="renderStore()" placeholder="ابحث باسم الأداة (مثل: Unlock Tool, TFM, DFT...)">
+            </div>
+
+            <!-- Two Main Sections Only -->
+            <div class="main-tabs">
+                <button class="tab-btn active" id="tab-rental" onclick="selectMainTab('rental')">
+                    <i class="fas fa-clock"></i> إيجار أدوات
+                </button>
+                <button class="tab-btn" id="tab-activation" onclick="selectMainTab('activation')">
+                    <i class="fas fa-key"></i> تفعيلات وكريدت
+                </button>
+            </div>
+
+            <!-- Dynamic Store Content (Either Tool Cards OR Selected Tool Packages) -->
+            <div id="storeContent"></div>
+        </div>
+
+        <!-- PAGE 2: MY ORDERS -->
+        <div id="page-orders" class="page">
+            <div class="sec-title"><i class="fas fa-receipt" style="color: var(--primary);"></i> متابعة طلباتك</div>
+            <div class="box-card">
+                <div class="form-group">
+                    <label>رقم التتبع (مثال: ORD-1234)</label>
+                    <input type="text" id="trackIdInput" class="form-control" placeholder="أدخل رقم الطلب">
+                </div>
+                <div class="form-group">
+                    <label>الرمز السري (PIN)</label>
+                    <input type="password" id="trackPinInput" class="form-control" placeholder="4 أرقام">
+                </div>
+                <button class="btn-full" onclick="trackOrder()">استعلام عن الطلب</button>
+            </div>
+            <div id="trackResult"></div>
+        </div>
+
+        <!-- PAGE 3: GUIDE -->
+        <div id="page-guide" class="page">
+            <div class="sec-title"><i class="fas fa-circle-info" style="color: var(--accent);"></i> طريقة الطلب والاستخدام</div>
+            <div class="box-card" style="line-height: 1.9; font-size: 13px; color: #cbd5e1;">
+                <p><strong>1. اختيار الأداة:</strong> اختر قسم <b>إيجار أدوات</b> أو <b>تفعيلات وكريدت</b>، ثم اضغط على الأداة التي تريدها لعرض الباقات والمدد المتاحة.</p>
+                <p style="margin-top: 8px;"><strong>2. التحويل:</strong> اضغط <b>"طلب"</b> بجانب المدة المناسبة، وحوّل المبلغ على رقم <b>فودافون كاش</b> الظاهر لك.</p>
+                <p style="margin-top: 8px;"><strong>3. استلام البيانات:</strong> احفظ <b>رقم التتبع والرمز السري</b>، وافتح تبويب <b>"طلباتي"</b> لاستلام اليوزر والباسورد أو التفعيل فور التأكيد.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchPage('home', this)">
+            <i class="fas fa-store"></i>
+            <span>المتجر</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('orders', this)">
+            <i class="fas fa-list-check"></i>
+            <span>طلباتي</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('guide', this)">
+            <i class="fas fa-book-open"></i>
+            <span>الشرح</span>
+        </button>
+        <a href="https://wa.me/201041845043" target="_blank" class="nav-item whatsapp">
+            <i class="fab fa-whatsapp"></i>
+            <span>الدعم</span>
+        </a>
+    </nav>
+
+    <!-- Order Modal -->
+    <div id="orderModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="font-size: 16px; font-weight: 800;">تأكيد طلب الخدمة</h3>
+                <button class="close-btn" onclick="closeModal('orderModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="modalSummary" style="background: #070b14; padding: 12px; border-radius: 12px; font-size: 13px; line-height: 1.8;"></div>
+            
+            <div class="vf-box">
+                <div style="font-size: 12px; color: #93c5fd;">حوّل المبلغ على رقم فودافون كاش:</div>
+                <div class="vf-num">
+                    <span>01505710468</span>
+                    <button class="copy-btn" onclick="copyVf()"><i class="fas fa-copy"></i> نسخ</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label id="inputLabel">رقم الهاتف المحول منه</label>
+                <input type="text" id="customerPhone" class="form-control" placeholder="01xxxxxxxxx">
+            </div>
+
+            <button class="btn-full btn-green" onclick="confirmOrder()">تم التحويل - إرسال الطلب</button>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div id="adminModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="font-size: 16px; font-weight: 800;">لوحة تحكم الإدارة</h3>
+                <button class="close-btn" onclick="closeModal('adminModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="adminLoginView">
+                <div class="form-group">
+                    <label>الرمز السري للإدارة</label>
+                    <input type="password" id="adminPass" class="form-control" placeholder="أدخل PIN (1234)">
+                </div>
+                <button class="btn-full" onclick="loginAdmin()">دخول</button>
+            </div>
+            <div id="adminOrdersView" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Structured Catalog: Tools -> Packages
+        const storeData = {
+            rental: [
+                {
+                    id: 'rent-unlock',
+                    name: 'Unlock Tool',
+                    short: 'UT',
+                    color: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                    packages: [
+                        { id: 'r-ut-6', label: 'إيجار 6 ساعات', desc: 'تفعيل فوري يوزر وباسورد', price: 60 },
+                        { id: 'r-ut-12', label: 'إيجار 12 ساعة', desc: 'تفعيل فوري يوزر وباسورد', price: 95 },
+                        { id: 'r-ut-24', label: 'إيجار 24 ساعة', desc: 'تفعيل فوري يوزر وباسورد', price: 140 }
+                    ]
+                },
+                {
+                    id: 'rent-dft',
+                    name: 'DFT Pro Tool',
+                    short: 'DFT',
+                    color: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+                    packages: [
+                        { id: 'r-dft-40', label: 'إيجار 40 ساعة', desc: 'حساب مشترك / خاص', price: 130 }
+                    ]
+                },
+                {
+                    id: 'rent-tfm',
+                    name: 'TFM Tool Pro',
+                    short: 'TFM',
+                    color: 'linear-gradient(135deg, #10b981, #059669)',
+                    packages: [
+                        { id: 'r-tfm-6', label: 'إيجار 6 ساعات', desc: 'دعم شاومي و MTK و SPD', price: 115 }
+                    ]
+                },
+                {
+                    id: 'rent-eft',
+                    name: 'EFT Pro Tool',
+                    short: 'EFT',
+                    color: 'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+                    packages: [
+                        { id: 'r-eft-12', label: 'إيجار 12 ساعة', desc: 'تفعيل كامل لمدة 12 ساعة', price: 105 }
+                    ]
+                },
+                {
+                    id: 'rent-tmt',
+                    name: 'TMT Pro Tool',
+                    short: 'TMT',
+                    color: 'linear-gradient(135deg, #ec4899, #be185d)',
+                    packages: [
+                        { id: 'r-tmt-6', label: 'إيجار 6 ساعات', desc: 'إيجار أداة TMT Pro', price: 110 }
+                    ]
+                },
+                {
+                    id: 'rent-amt',
+                    name: 'AMT Multi Tool',
+                    short: 'AMT',
+                    color: 'linear-gradient(135deg, #06b6d4, #0e7490)',
+                    packages: [
+                        { id: 'r-amt-6', label: 'إيجار 6 ساعات', desc: 'Android Multi Tool', price: 80 }
+                    ]
+                },
+                {
+                    id: 'rent-awt',
+                    name: 'Android Win Tool',
+                    short: 'AWT',
+                    color: 'linear-gradient(135deg, #6366f1, #4338ca)',
+                    packages: [
+                        { id: 'r-awt-3', label: 'إيجار 3 ساعات', desc: 'تفعيل مؤقت 3 ساعات', price: 130 }
+                    ]
+                },
+                {
+                    id: 'rent-mdm',
+                    name: 'MDM Fix Tool',
+                    short: 'MDM',
+                    color: 'linear-gradient(135deg, #ef4444, #b91c1c)',
+                    packages: [
+                        { id: 'r-mdm-6', label: 'إيجار 6 ساعات', desc: 'تخطي MDM و KG', price: 135 }
+                    ]
+                },
+                {
+                    id: 'rent-pandora',
+                    name: 'Pandora Box',
+                    short: 'PND',
+                    color: 'linear-gradient(135deg, #f97316, #c2410c)',
+                    packages: [
+                        { id: 'r-pnd-40', label: 'إيجار 40 ساعة', desc: 'Pandora Digital', price: 500 }
+                    ]
+                },
+                {
+                    id: 'rent-octo',
+                    name: 'Octoplus Box',
+                    short: 'OCT',
+                    color: 'linear-gradient(135deg, #14b8a6, #0f766e)',
+                    packages: [
+                        { id: 'r-oct-30m', label: 'إيجار 30 دقيقة', desc: 'جلسة سريعة', price: 95 }
+                    ]
+                },
+                {
+                    id: 'rent-cm2',
+                    name: 'CM2 Dongle',
+                    short: 'CM2',
+                    color: 'linear-gradient(135deg, #64748b, #334155)',
+                    packages: [
+                        { id: 'r-cm2-1', label: 'إيجار 1 ساعة', desc: 'Infinity CM2', price: 185 }
+                    ]
+                },
+                {
+                    id: 'rent-sk',
+                    name: 'SK Unlocker',
+                    short: 'SK',
+                    color: 'linear-gradient(135deg, #84cc16, #4d7c0f)',
+                    packages: [
+                        { id: 'r-sk-6', label: 'إيجار 6 ساعات', desc: 'SK Unlocker Tool', price: 75 }
+                    ]
+                },
+                {
+                    id: 'rent-sam',
+                    name: 'Samsung Tool',
+                    short: 'SAM',
+                    color: 'linear-gradient(135deg, #2563eb, #1e40af)',
+                    packages: [
+                        { id: 'r-sam-12', label: 'إيجار 12 ساعة', desc: 'خدمات سامسونج', price: 80 }
+                    ]
+                }
+            ],
+            activation: [
+                {
+                    id: 'act-unlock',
+                    name: 'Unlock Tool',
+                    short: 'UT',
+                    color: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                    packages: [
+                        { id: 'a-ut-6m', label: 'تفعيل 6 شهور', desc: 'تفعيل رسمي لحسابك', price: 1525 },
+                        { id: 'a-ut-1y', label: 'تفعيل سنة (12 شهر)', desc: 'تفعيل رسمي لحسابك', price: 2470 }
+                    ]
+                },
+                {
+                    id: 'act-tfm',
+                    name: 'TFM Tool Pro',
+                    short: 'TFM',
+                    color: 'linear-gradient(135deg, #10b981, #059669)',
+                    packages: [
+                        { id: 'a-tfm-6m', label: 'اشتراك 6 شهور', desc: 'تفعيل رسمي', price: 628 },
+                        { id: 'a-tfm-1y', label: 'اشتراك سنة (12 شهر)', desc: 'تفعيل رسمي', price: 887 },
+                        { id: 'a-tfm-2y', label: 'اشتراك سنتين (24 شهر)', desc: 'تفعيل رسمي', price: 1406 },
+                        { id: 'a-tfm-cr', label: 'كريدت TFM Tool', desc: 'شحن كريدت للحساب', price: 60 }
+                    ]
+                },
+                {
+                    id: 'act-tmt',
+                    name: 'TMT Pro Tool',
+                    short: 'TMT',
+                    color: 'linear-gradient(135deg, #ec4899, #be185d)',
+                    packages: [
+                        { id: 'a-tmt-3m', label: 'تفعيل 3 شهور', desc: '1 PC Activation', price: 1628 },
+                        { id: 'a-tmt-6m', label: 'تفعيل 6 شهور', desc: '1 PC Activation', price: 2218 },
+                        { id: 'a-tmt-1y', label: 'تفعيل سنة (12 شهر)', desc: '1 PC Activation', price: 2808 }
+                    ]
+                },
+                {
+                    id: 'act-ttool',
+                    name: 'TTool Pro',
+                    short: 'TT',
+                    color: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+                    packages: [
+                        { id: 'a-tt-3m', label: 'تفعيل 3 شهور', desc: '1 PC Activation', price: 1083 },
+                        { id: 'a-tt-6m', label: 'تفعيل 6 شهور', desc: '1 PC Activation', price: 1318 },
+                        { id: 'a-tt-1y-new', label: 'تفعيل سنة (مستخدم جديد)', desc: 'New User 12 Months', price: 2008 },
+                        { id: 'a-tt-1y-ren', label: 'تجديد سنة (مستخدم قديم)', desc: 'Old User Renew 12 Months', price: 1917 }
+                    ]
+                },
+                {
+                    id: 'act-ma',
+                    name: 'MA Unlocker',
+                    short: 'MA',
+                    color: 'linear-gradient(135deg, #14b8a6, #0f766e)',
+                    packages: [
+                        { id: 'a-ma-1y', label: 'اشتراك سنة (12 شهر)', desc: '1 Year 1 PC', price: 600 }
+                    ]
+                },
+                {
+                    id: 'act-halab',
+                    name: 'HalabTech',
+                    short: 'HT',
+                    color: 'linear-gradient(135deg, #22c55e, #15803d)',
+                    packages: [
+                        { id: 'a-ht-cr', label: 'كريدت حلب تك (Credits)', desc: 'HalabTech Credits Any Quantity', price: 60 }
+                    ]
+                },
+                {
+                    id: 'act-haafedk',
+                    name: 'Haafedk Xiaomi',
+                    short: 'HX',
+                    color: 'linear-gradient(135deg, #f97316, #ea580c)',
+                    packages: [
+                        { id: 'a-hx-cr', label: 'كريدت هفيدك شاومي', desc: 'Xiaomi Auth Tool Credits', price: 20 }
+                    ]
+                },
+                {
+                    id: 'act-an',
+                    name: 'AN Tool',
+                    short: 'AN',
+                    color: 'linear-gradient(135deg, #6366f1, #4338ca)',
+                    packages: [
+                        { id: 'a-an-6m', label: 'تفعيل 6 شهور', desc: 'تفعيل رسمي', price: 600 },
+                        { id: 'a-an-1y', label: 'تفعيل سنة (12 شهر)', desc: 'تفعيل رسمي', price: 800 }
+                    ]
+                },
+                {
+                    id: 'act-eft',
+                    name: 'EFT Pro',
+                    short: 'EFT',
+                    color: 'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+                    packages: [
+                        { id: 'a-eft-1y', label: 'تفعيل سنة (بدون دونجل)', desc: 'No Dongle 1 Year', price: 1585 }
+                    ]
+                },
+                {
+                    id: 'act-dft',
+                    name: 'DFT Pro',
+                    short: 'DFT',
+                    color: 'linear-gradient(135deg, #0ea5e9, #0369a1)',
+                    packages: [
+                        { id: 'a-dft-1y', label: 'تفعيل سنة كاملة', desc: '1 Year Activation', price: 4260 }
+                    ]
+                }
+            ]
+        };
+
+        let activeMainTab = 'rental'; // 'rental' or 'activation'
+        let openedToolId = null;
+        let selectedPackage = null;
+        let orders = JSON.parse(localStorage.getItem('isoft_orders_v3') || '[]');
+
+        function selectMainTab(tab) {
+            activeMainTab = tab;
+            openedToolId = null; // Reset to tool list when switching main tabs
+            document.getElementById('tab-rental').classList.toggle('active', tab === 'rental');
+            document.getElementById('tab-activation').classList.toggle('active', tab === 'activation');
+            renderStore();
+        }
+
+        function openTool(toolId) {
+            openedToolId = toolId;
+            renderStore();
+        }
+
+        function backToTools() {
+            openedToolId = null;
+            renderStore();
+        }
+
+        function renderStore() {
+            const container = document.getElementById('storeContent');
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const toolsList = storeData[activeMainTab];
+
+            // If user is searching, show matching tools directly
+            if (query !== '') {
+                openedToolId = null;
+            }
+
+            // View 1: Inside a specific tool (Show its packages/durations)
+            if (openedToolId) {
+                const tool = toolsList.find(t => t.id === openedToolId);
+                if (!tool) { openedToolId = null; renderStore(); return; }
+
+                let html = `
+                    <div class="fade-in">
+                        <div class="back-bar">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:34px; height:34px; border-radius:10px; background:${tool.color}; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:13px;">${tool.short}</div>
+                                <div>
+                                    <div style="font-size:14px; font-weight:800;">${tool.name}</div>
+                                    <div style="font-size:11px; color:var(--text-muted);">${activeMainTab === 'rental' ? 'اختر مدة الإيجار' : 'اختر باقة التفعيل'}</div>
+                                </div>
+                            </div>
+                            <button class="back-btn" onclick="backToTools()">
+                                <i class="fas fa-arrow-right"></i> رجوع
+                            </button>
+                        </div>
+                        <div class="pkg-list">
+                `;
+
+                tool.packages.forEach(pkg => {
+                    html += `
+                        <div class="pkg-card" onclick="openOrder('${tool.name}', '${pkg.label}', ${pkg.price})">
+                            <div class="pkg-info">
+                                <h4>${pkg.label}</h4>
+                                <div class="pkg-sub">${pkg.desc}</div>
+                            </div>
+                            <div class="pkg-action">
+                                <span class="price-tag">${pkg.price} ج.م</span>
+                                <button class="order-btn">طلب</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div></div>`;
+                container.innerHTML = html;
+                return;
+            }
+
+            // View 2: Grid of Tools (Folders with Logos)
+            const filteredTools = toolsList.filter(t => t.name.toLowerCase().includes(query));
+
+            if (filteredTools.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:30px; color:var(--text-muted); font-size:13px;">لا توجد أداة بهذا الاسم في هذا القسم</div>';
+                return;
+            }
+
+            let gridHtml = `<div class="tools-grid fade-in">`;
+            filteredTools.forEach(tool => {
+                const countLabel = tool.packages.length === 1 
+                    ? `${tool.packages[0].price} ج.م` 
+                    : `${tool.packages.length} باقات متاحة`;
+                gridHtml += `
+                    <div class="tool-card" onclick="openTool('${tool.id}')">
+                        <div class="tool-icon" style="background: ${tool.color};">${tool.short}</div>
+                        <div class="tool-name">${tool.name}</div>
+                        <div class="tool-count">${countLabel}</div>
+                    </div>
+                `;
+            });
+            gridHtml += `</div>`;
+            container.innerHTML = gridHtml;
+        }
+
+        function switchPage(pageName, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + pageName).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+
+        function openOrder(toolName, pkgLabel, price) {
+            selectedPackage = { toolName, pkgLabel, price };
+            document.getElementById('modalSummary').innerHTML = `
+                <div><strong>الأداة:</strong> ${toolName}</div>
+                <div><strong>الباقة / المدة:</strong> ${pkgLabel}</div>
+                <div><strong>المبلغ المطلوب:</strong> <span style="color:#34d399; font-weight:900; font-size:15px;">${price} جنيه مصري</span></div>
+            `;
+            document.getElementById('inputLabel').innerText = activeMainTab === 'rental' 
+                ? 'رقم الهاتف المحول منه' 
+                : 'رقم الهاتف المحول منه + إيميل/يوزر التفعيل';
+            openModal('orderModal');
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        function copyVf() {
+            navigator.clipboard.writeText('01505710468');
+            alert('تم نسخ رقم فودافون كاش: 01505710468');
+        }
+
+        function confirmOrder() {
+            const phone = document.getElementById('customerPhone').value.trim();
+            if (!phone || phone.length < 10) {
+                alert('من فضلك أدخل رقم الهاتف المحول منه بشكل صحيح');
+                return;
+            }
+            const id = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+            const pin = String(Math.floor(1000 + Math.random() * 9000));
+
+            orders.unshift({
+                id, pin,
+                service: `${selectedPackage.toolName} (${selectedPackage.pkgLabel})`,
+                price: selectedPackage.price,
+                phone,
+                status: 'قيد المراجعة',
+                data: ''
+            });
+            localStorage.setItem('isoft_orders_v3', JSON.stringify(orders));
+            closeModal('orderModal');
+            document.getElementById('customerPhone').value = '';
+
+            alert(`تم تسجيل طلبك بنجاح!\n\nرقم التتبع: ${id}\nالرمز السري (PIN): ${pin}\n\nاحفظ الرقمين لمتابعة الطلب واستلام البيانات.`);
+            document.getElementById('trackIdInput').value = id;
+            document.getElementById('trackPinInput').value = pin;
+            switchPage('orders', document.querySelectorAll('.nav-item')[1]);
+            trackOrder();
+        }
+
+        function trackOrder() {
+            const id = document.getElementById('trackIdInput').value.trim();
+            const pin = document.getElementById('trackPinInput').value.trim();
+            const res = document.getElementById('trackResult');
+            const order = orders.find(o => o.id === id && o.pin === pin);
+
+            if (!order) {
+                res.innerHTML = '<div class="box-card" style="color:#f87171; text-align:center; font-size:13px;">بيانات التتبع غير صحيحة</div>';
+                return;
+            }
+
+            res.innerHTML = `
+                <div class="box-card fade-in" style="font-size:13px; line-height:1.9;">
+                    <div><strong>رقم الطلب:</strong> ${order.id}</div>
+                    <div><strong>الخدمة:</strong> ${order.service} (${order.price} ج.م)</div>
+                    <div><strong>الحالة:</strong> <span style="color:#60a5fa; font-weight:800;">${order.status}</span></div>
+                    ${order.data ? `<div style="margin-top:10px; padding:10px; background:#070b14; border:1px solid #10b981; border-radius:10px; color:#34d399;"><strong>بيانات التشغيل:</strong><br>${order.data}</div>` : '<div style="color:var(--text-muted); margin-top:6px;">في انتظار تأكيد التحويل من الإدارة...</div>'}
+                </div>
+            `;
+        }
+
+        function loginAdmin() {
+            if (document.getElementById('adminPass').value !== '1234') {
+                alert('رمز الإدارة غير صحيح');
+                return;
+            }
+            document.getElementById('adminLoginView').style.display = 'none';
+            const view = document.getElementById('adminOrdersView');
+            view.style.display = 'block';
+            renderAdmin();
+        }
+
+        function renderAdmin() {
+            const view = document.getElementById('adminOrdersView');
+            if (orders.length === 0) {
+                view.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:13px;">لا توجد طلبات حالياً</div>';
+                return;
+            }
+            view.innerHTML = orders.map((o, i) => `
+                <div style="background:#070b14; padding:12px; border-radius:12px; margin-bottom:10px; border:1px solid var(--border-color); font-size:12px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                        <strong>${o.id}</strong>
+                        <span style="color:#34d399;">${o.phone}</span>
+                    </div>
+                    <div style="color:var(--text-muted); margin-bottom:8px;">${o.service} - ${o.price} ج.م</div>
+                    <input type="text" id="adm_data_${i}" class="form-control" style="padding:8px; font-size:12px; margin-bottom:8px;" placeholder="اكتب اليوزر والباسورد هنا" value="${o.data}">
+                    <button class="btn-full btn-green" style="padding:8px; font-size:12px;" onclick="completeOrder(${i})">تفعيل وإرسال</button>
+                </div>
+            `).join('');
+        }
+
+        function completeOrder(i) {
+            const val = document.getElementById('adm_data_' + i).value.trim();
+            if (!val) { alert('أدخل البيانات أولاً'); return; }
+            orders[i].status = 'مكتمل';
+            orders[i].data = val;
+            localStorage.setItem('isoft_orders_v3', JSON.stringify(orders));
+            renderAdmin();
+            alert('تم إرسال البيانات للعميل!');
+        }
+
+        renderStore();
+    </script>
+</body>
+</html>
