@@ -145,7 +145,7 @@
             color: var(--text-muted);
         }
 
-        /* Two Main Tabs Only (No "All") */
+        /* Two Main Tabs Only */
         .main-tabs {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -176,7 +176,7 @@
             box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
         }
 
-        /* Tool Folder Grid (2 columns like app store) */
+        /* Tool Folder Grid */
         .tools-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -375,11 +375,15 @@
             font-weight: 800;
             cursor: pointer;
             animation: pulseGlow 3s infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         .btn-green {
-            background: linear-gradient(135deg, #10b981, #059669);
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
             animation: none;
         }
 
@@ -416,7 +420,7 @@
 
         .nav-item i { font-size: 18px; }
         .nav-item.active { color: var(--primary); }
-        .nav-item.whatsapp { color: #10b981; }
+        .nav-item.whatsapp { color: #25D366; }
 
         /* Modals */
         .modal-overlay {
@@ -510,7 +514,7 @@
                 <div style="font-size: 10px; color: var(--text-muted);">تفعيلات وإيجار أدوات السوفت وير</div>
             </div>
         </div>
-        <button class="admin-btn" onclick="openModal('adminModal')" title="لوحة الإدارة">
+        <button class="admin-btn" onclick="openModal('adminModal')" title="سجل الطلبات">
             <i class="fas fa-shield-halved"></i>
         </button>
     </header>
@@ -534,34 +538,23 @@
                 </button>
             </div>
 
-            <!-- Dynamic Store Content (Either Tool Cards OR Selected Tool Packages) -->
+            <!-- Dynamic Store Content -->
             <div id="storeContent"></div>
         </div>
 
         <!-- PAGE 2: MY ORDERS -->
         <div id="page-orders" class="page">
-            <div class="sec-title"><i class="fas fa-receipt" style="color: var(--primary);"></i> متابعة طلباتك</div>
-            <div class="box-card">
-                <div class="form-group">
-                    <label>رقم التتبع (مثال: ORD-1234)</label>
-                    <input type="text" id="trackIdInput" class="form-control" placeholder="أدخل رقم الطلب">
-                </div>
-                <div class="form-group">
-                    <label>الرمز السري (PIN)</label>
-                    <input type="password" id="trackPinInput" class="form-control" placeholder="4 أرقام">
-                </div>
-                <button class="btn-full" onclick="trackOrder()">استعلام عن الطلب</button>
-            </div>
-            <div id="trackResult"></div>
+            <div class="sec-title"><i class="fas fa-receipt" style="color: var(--primary);"></i> سجل طلباتك السابقة</div>
+            <div id="myOrdersList"></div>
         </div>
 
         <!-- PAGE 3: GUIDE -->
         <div id="page-guide" class="page">
-            <div class="sec-title"><i class="fas fa-circle-info" style="color: var(--accent);"></i> طريقة الطلب والاستخدام</div>
+            <div class="sec-title"><i class="fas fa-circle-info" style="color: var(--accent);"></i> طريقة الطلب والاستلام</div>
             <div class="box-card" style="line-height: 1.9; font-size: 13px; color: #cbd5e1;">
                 <p><strong>1. اختيار الأداة:</strong> اختر قسم <b>إيجار أدوات</b> أو <b>تفعيلات وكريدت</b>، ثم اضغط على الأداة التي تريدها لعرض الباقات والمدد المتاحة.</p>
                 <p style="margin-top: 8px;"><strong>2. التحويل:</strong> اضغط <b>"طلب"</b> بجانب المدة المناسبة، وحوّل المبلغ على رقم <b>فودافون كاش</b> الظاهر لك.</p>
-                <p style="margin-top: 8px;"><strong>3. استلام البيانات:</strong> احفظ <b>رقم التتبع والرمز السري</b>، وافتح تبويب <b>"طلباتي"</b> لاستلام اليوزر والباسورد أو التفعيل فور التأكيد.</p>
+                <p style="margin-top: 8px;"><strong>3. إشعار الواتساب والاستلام:</strong> اكتب رقمك المحول منه واضغط <b>"تأكيد وإرسال إشعار واتساب"</b>؛ هيفتحلك محادثة واتساب مباشرة مع الإدارة بكل تفاصيل طلبك لاستلام البيانات في ثواني.</p>
             </div>
         </div>
 
@@ -609,7 +602,10 @@
                 <input type="text" id="customerPhone" class="form-control" placeholder="01xxxxxxxxx">
             </div>
 
-            <button class="btn-full btn-green" onclick="confirmOrder()">تم التحويل - إرسال الطلب</button>
+            <button class="btn-full btn-green" onclick="confirmOrder()">
+                <i class="fab fa-whatsapp" style="font-size: 18px;"></i>
+                تأكيد وإرسال إشعار واتساب للإدارة
+            </button>
         </div>
     </div>
 
@@ -617,22 +613,20 @@
     <div id="adminModal" class="modal-overlay">
         <div class="modal-box">
             <div class="modal-header">
-                <h3 style="font-size: 16px; font-weight: 800;">لوحة تحكم الإدارة</h3>
+                <h3 style="font-size: 16px; font-weight: 800;">إدارة المتجر</h3>
                 <button class="close-btn" onclick="closeModal('adminModal')"><i class="fas fa-times"></i></button>
             </div>
-            <div id="adminLoginView">
-                <div class="form-group">
-                    <label>الرمز السري للإدارة</label>
-                    <input type="password" id="adminPass" class="form-control" placeholder="أدخل PIN (1234)">
-                </div>
-                <button class="btn-full" onclick="loginAdmin()">دخول</button>
+            <div style="font-size: 13px; color: #cbd5e1; line-height: 1.8;">
+                <p>جميع الطلبات الجديدة يتم إرسالها تلقائياً كإشعار رسالة جاهزة على رقم واتساب الخاص بك:</p>
+                <p style="color: #25D366; font-weight: 900; font-size: 16px; text-align: center; margin: 10px 0;">01041845043</p>
+                <p style="font-size: 12px; color: var(--text-muted);">تتضمن الرسالة: رقم الطلب، اسم الأداة، المدة/الباقة، المبلغ، ورقم محفظة العميل المحول منها.</p>
             </div>
-            <div id="adminOrdersView" style="display: none;"></div>
         </div>
     </div>
 
     <script>
-        // Structured Catalog: Tools -> Packages
+        const ADMIN_WHATSAPP = "201041845043"; // رقم واتساب الإدارة
+
         const storeData = {
             rental: [
                 {
@@ -859,14 +853,14 @@
             ]
         };
 
-        let activeMainTab = 'rental'; // 'rental' or 'activation'
+        let activeMainTab = 'rental';
         let openedToolId = null;
         let selectedPackage = null;
-        let orders = JSON.parse(localStorage.getItem('isoft_orders_v3') || '[]');
+        let orders = JSON.parse(localStorage.getItem('isoft_orders_wa') || '[]');
 
         function selectMainTab(tab) {
             activeMainTab = tab;
-            openedToolId = null; // Reset to tool list when switching main tabs
+            openedToolId = null;
             document.getElementById('tab-rental').classList.toggle('active', tab === 'rental');
             document.getElementById('tab-activation').classList.toggle('active', tab === 'activation');
             renderStore();
@@ -887,12 +881,10 @@
             const query = document.getElementById('searchInput').value.trim().toLowerCase();
             const toolsList = storeData[activeMainTab];
 
-            // If user is searching, show matching tools directly
             if (query !== '') {
                 openedToolId = null;
             }
 
-            // View 1: Inside a specific tool (Show its packages/durations)
             if (openedToolId) {
                 const tool = toolsList.find(t => t.id === openedToolId);
                 if (!tool) { openedToolId = null; renderStore(); return; }
@@ -934,7 +926,6 @@
                 return;
             }
 
-            // View 2: Grid of Tools (Folders with Logos)
             const filteredTools = toolsList.filter(t => t.name.toLowerCase().includes(query));
 
             if (filteredTools.length === 0) {
@@ -964,11 +955,14 @@
             document.getElementById('page-' + pageName).classList.add('active');
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             if (btn) btn.classList.add('active');
+            if (pageName === 'orders') renderMyOrders();
         }
 
         function openOrder(toolName, pkgLabel, price) {
-            selectedPackage = { toolName, pkgLabel, price };
+            const categoryText = activeMainTab === 'rental' ? 'إيجار أداة' : 'تفعيل / كريدت';
+            selectedPackage = { toolName, pkgLabel, price, categoryText };
             document.getElementById('modalSummary').innerHTML = `
+                <div><strong>القسم:</strong> ${categoryText}</div>
                 <div><strong>الأداة:</strong> ${toolName}</div>
                 <div><strong>الباقة / المدة:</strong> ${pkgLabel}</div>
                 <div><strong>المبلغ المطلوب:</strong> <span style="color:#34d399; font-weight:900; font-size:15px;">${price} جنيه مصري</span></div>
@@ -994,86 +988,70 @@
                 return;
             }
             const id = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
-            const pin = String(Math.floor(1000 + Math.random() * 9000));
+            const now = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
 
-            orders.unshift({
-                id, pin,
-                service: `${selectedPackage.toolName} (${selectedPackage.pkgLabel})`,
+            const newOrder = {
+                id,
+                category: selectedPackage.categoryText,
+                tool: selectedPackage.toolName,
+                pkg: selectedPackage.pkgLabel,
                 price: selectedPackage.price,
                 phone,
-                status: 'قيد المراجعة',
-                data: ''
-            });
-            localStorage.setItem('isoft_orders_v3', JSON.stringify(orders));
+                time: now
+            };
+
+            orders.unshift(newOrder);
+            localStorage.setItem('isoft_orders_wa', JSON.stringify(orders));
             closeModal('orderModal');
             document.getElementById('customerPhone').value = '';
 
-            alert(`تم تسجيل طلبك بنجاح!\n\nرقم التتبع: ${id}\nالرمز السري (PIN): ${pin}\n\nاحفظ الرقمين لمتابعة الطلب واستلام البيانات.`);
-            document.getElementById('trackIdInput').value = id;
-            document.getElementById('trackPinInput').value = pin;
-            switchPage('orders', document.querySelectorAll('.nav-item')[1]);
-            trackOrder();
+            // بناء رسالة إشعار واتساب احترافية للإدارة
+            const waMessage = 
+`🔔 *طلب جديد من متجر iSoft Store*
+━━━━━━━━━━━━━━
+🆔 *رقم الطلب:* ${id}
+📂 *القسم:* ${newOrder.category}
+🛠️ *الأداة:* ${newOrder.tool}
+⏳ *الباقة:* ${newOrder.pkg}
+💰 *المبلغ:* ${newOrder.price} ج.م
+📱 *بيانات العميل / التحويل:* ${phone}
+━━━━━━━━━━━━━━
+تم تحويل المبلغ على فودافون كاش (01505710468) وفي انتظار استلام البيانات ✅`;
+
+            const waUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(waMessage)}`;
+            
+            // فتح واتساب لإرسال الإشعار فوراً
+            window.location.href = waUrl;
         }
 
-        function trackOrder() {
-            const id = document.getElementById('trackIdInput').value.trim();
-            const pin = document.getElementById('trackPinInput').value.trim();
-            const res = document.getElementById('trackResult');
-            const order = orders.find(o => o.id === id && o.pin === pin);
-
-            if (!order) {
-                res.innerHTML = '<div class="box-card" style="color:#f87171; text-align:center; font-size:13px;">بيانات التتبع غير صحيحة</div>';
-                return;
-            }
-
-            res.innerHTML = `
-                <div class="box-card fade-in" style="font-size:13px; line-height:1.9;">
-                    <div><strong>رقم الطلب:</strong> ${order.id}</div>
-                    <div><strong>الخدمة:</strong> ${order.service} (${order.price} ج.م)</div>
-                    <div><strong>الحالة:</strong> <span style="color:#60a5fa; font-weight:800;">${order.status}</span></div>
-                    ${order.data ? `<div style="margin-top:10px; padding:10px; background:#070b14; border:1px solid #10b981; border-radius:10px; color:#34d399;"><strong>بيانات التشغيل:</strong><br>${order.data}</div>` : '<div style="color:var(--text-muted); margin-top:6px;">في انتظار تأكيد التحويل من الإدارة...</div>'}
-                </div>
-            `;
-        }
-
-        function loginAdmin() {
-            if (document.getElementById('adminPass').value !== '1234') {
-                alert('رمز الإدارة غير صحيح');
-                return;
-            }
-            document.getElementById('adminLoginView').style.display = 'none';
-            const view = document.getElementById('adminOrdersView');
-            view.style.display = 'block';
-            renderAdmin();
-        }
-
-        function renderAdmin() {
-            const view = document.getElementById('adminOrdersView');
+        function renderMyOrders() {
+            const list = document.getElementById('myOrdersList');
             if (orders.length === 0) {
-                view.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:13px;">لا توجد طلبات حالياً</div>';
+                list.innerHTML = '<div class="box-card" style="text-align:center; color:var(--text-muted); font-size:13px;">لم تقم بأي طلبات حتى الآن</div>';
                 return;
             }
-            view.innerHTML = orders.map((o, i) => `
-                <div style="background:#070b14; padding:12px; border-radius:12px; margin-bottom:10px; border:1px solid var(--border-color); font-size:12px;">
-                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-                        <strong>${o.id}</strong>
-                        <span style="color:#34d399;">${o.phone}</span>
+            list.innerHTML = orders.map(o => {
+                const resendMsg = `🔔 *متابعة طلب - iSoft Store*
+🆔 رقم الطلب: ${o.id}
+🛠️ الأداة: ${o.tool} (${o.pkg})
+💰 المبلغ: ${o.price} ج.م
+📱 رقم التحويل: ${o.phone}`;
+                const resendUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(resendMsg)}`;
+                return `
+                    <div class="box-card fade-in" style="font-size:13px; line-height:1.9;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <strong style="color:#60a5fa;">${o.id}</strong>
+                            <span style="font-size:11px; color:var(--text-muted);">${o.time}</span>
+                        </div>
+                        <div><strong>الخدمة:</strong> ${o.tool} - ${o.pkg}</div>
+                        <div><strong>المبلغ:</strong> <span style="color:#34d399; font-weight:800;">${o.price} ج.م</span></div>
+                        <div><strong>رقم التحويل:</strong> ${o.phone}</div>
+                        <a href="${resendUrl}" target="_blank" class="btn-full btn-green" style="margin-top:10px; text-decoration:none; font-size:12px; padding:10px;">
+                            <i class="fab fa-whatsapp"></i> إرسال / متابعة على واتساب
+                        </a>
                     </div>
-                    <div style="color:var(--text-muted); margin-bottom:8px;">${o.service} - ${o.price} ج.م</div>
-                    <input type="text" id="adm_data_${i}" class="form-control" style="padding:8px; font-size:12px; margin-bottom:8px;" placeholder="اكتب اليوزر والباسورد هنا" value="${o.data}">
-                    <button class="btn-full btn-green" style="padding:8px; font-size:12px;" onclick="completeOrder(${i})">تفعيل وإرسال</button>
-                </div>
-            `).join('');
-        }
-
-        function completeOrder(i) {
-            const val = document.getElementById('adm_data_' + i).value.trim();
-            if (!val) { alert('أدخل البيانات أولاً'); return; }
-            orders[i].status = 'مكتمل';
-            orders[i].data = val;
-            localStorage.setItem('isoft_orders_v3', JSON.stringify(orders));
-            renderAdmin();
-            alert('تم إرسال البيانات للعميل!');
+                `;
+            }).join('');
         }
 
         renderStore();
