@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>iSoft Store - متجر الأدوات وتهكير التابلت والخدمات الأونلاين</title>
+    <title>iSoft Store - متجر الأدوات وتهكير التابلت وشحن الألعاب</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -27,34 +27,100 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        /* Ambient Animated Background Orbs */
         body {
             background-color: var(--bg-main);
             color: var(--text-main);
             min-height: 100vh;
             padding-bottom: 95px;
-            background-image: 
-                radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.12) 0%, transparent 40%),
-                radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            pointer-events: none;
+            animation: orbFloat 10s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 280px;
+            height: 280px;
+            background: rgba(59, 130, 246, 0.24);
+            top: -50px;
+            right: -60px;
+        }
+
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: rgba(16, 185, 129, 0.2);
+            bottom: 40px;
+            left: -70px;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 220px;
+            height: 220px;
+            background: rgba(139, 92, 246, 0.18);
+            top: 45%;
+            right: 20%;
+            animation-duration: 14s;
+        }
+
+        @keyframes orbFloat {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+            50% { transform: translate(-25px, 35px) scale(1.18); opacity: 1; }
+            100% { transform: translate(20px, -20px) scale(0.95); opacity: 0.75; }
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 12px var(--primary-glow); }
-            50% { box-shadow: 0 0 22px var(--primary-glow); }
+        @keyframes neonPulse {
+            0%, 100% { box-shadow: 0 0 12px rgba(59, 130, 246, 0.45), 0 0 24px rgba(16, 185, 129, 0.25); }
+            50% { box-shadow: 0 0 24px rgba(59, 130, 246, 0.9), 0 0 40px rgba(16, 185, 129, 0.6); }
         }
 
-        .fade-in { animation: fadeIn 0.3s ease forwards; }
+        @keyframes shimmerSweep {
+            0% { transform: translateX(150%) skewX(-25deg); }
+            40%, 100% { transform: translateX(-250%) skewX(-25deg); }
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+
+        @keyframes textGlow {
+            0%, 100% { filter: drop-shadow(0 0 4px rgba(96, 165, 250, 0.3)); }
+            50% { filter: drop-shadow(0 0 14px rgba(52, 211, 153, 0.85)); }
+        }
+
+        @keyframes greenBeacon {
+            0%, 100% { box-shadow: 0 0 10px rgba(37, 211, 102, 0.35); }
+            50% { box-shadow: 0 0 26px rgba(37, 211, 102, 0.9), 0 0 40px rgba(37, 211, 102, 0.45); }
+        }
+
+        @keyframes borderFlash {
+            0%, 100% { border-color: rgba(245, 158, 11, 0.3); box-shadow: 0 0 8px rgba(245, 158, 11, 0.1); }
+            50% { border-color: rgba(245, 158, 11, 0.9); box-shadow: 0 0 22px rgba(245, 158, 11, 0.4); }
+        }
+
+        .fade-in { animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
         /* Header */
         header {
             position: sticky;
             top: 0;
             z-index: 40;
-            background: rgba(7, 11, 20, 0.9);
+            background: rgba(7, 11, 20, 0.92);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--border-color);
@@ -81,7 +147,7 @@
             font-weight: 900;
             font-size: 18px;
             color: #fff;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            animation: neonPulse 2.6s infinite ease-in-out;
         }
 
         .brand-title {
@@ -90,6 +156,7 @@
             background: linear-gradient(to left, #60a5fa, #34d399);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            animation: textGlow 2.8s infinite ease-in-out;
         }
 
         .admin-btn {
@@ -145,7 +212,7 @@
             color: var(--text-muted);
         }
 
-        /* 4 Main Category Tabs (2x2 Grid for Mobile) */
+        /* 6 Main Category Tabs (2x3 Grid for Mobile) */
         .main-tabs {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -154,12 +221,12 @@
         }
 
         .tab-btn {
-            padding: 11px 10px;
+            padding: 11px 8px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 13px;
             color: var(--text-muted);
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 800;
             cursor: pointer;
             transition: 0.25s;
@@ -182,12 +249,40 @@
             box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35);
         }
 
+        .tab-btn.games-tab.active {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.35);
+        }
+
+        .tab-btn.apple-tab.active {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.35);
+        }
+
         .tab-btn.remote-tab.active {
             background: linear-gradient(135deg, #10b981, #059669);
             box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
         }
 
-        /* Tool Folder Grid */
+        
+        .tab-btn, .order-btn, .btn-full {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-btn.active::after, .order-btn::after, .btn-full::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+            animation: shimmerSweep 3s infinite;
+            pointer-events: none;
+        }
+
+        /* Folder Grid */
         .tools-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -198,7 +293,7 @@
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 18px;
-            padding: 16px 12px;
+            padding: 16px 10px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -206,12 +301,17 @@
             cursor: pointer;
             transition: all 0.25s ease;
             position: relative;
+            overflow: hidden;
         }
 
         .tool-card:hover {
             background: var(--bg-card-hover);
-            border-color: rgba(59, 130, 246, 0.45);
-            transform: translateY(-2px);
+            border-color: rgba(59, 130, 246, 0.8);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.28), inset 0 0 15px rgba(59, 130, 246, 0.14);
+            transform: translateY(-4px) scale(1.02);
+        }
+        .tool-card:hover .tool-icon {
+            transform: scale(1.1) rotate(-3deg);
         }
 
         .tool-icon {
@@ -226,13 +326,16 @@
             margin-bottom: 9px;
             color: #fff;
             box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+            animation: iconFloat 3.5s ease-in-out infinite;
         }
 
         .tool-name {
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 800;
             color: #fff;
             margin-bottom: 4px;
+            line-height: 1.4;
         }
 
         .tool-count {
@@ -244,7 +347,7 @@
             font-weight: 700;
         }
 
-        /* Back Bar inside a Tool */
+        /* Back Bar inside a Folder */
         .back-bar {
             display: flex;
             align-items: center;
@@ -268,6 +371,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            flex-shrink: 0;
         }
 
         /* Package List */
@@ -281,24 +385,28 @@
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 16px;
-            padding: 14px 15px;
+            padding: 13px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
             transition: 0.2s;
             cursor: pointer;
         }
 
         .pkg-card:hover {
             background: var(--bg-card-hover);
-            border-color: rgba(16, 185, 129, 0.4);
+            border-color: rgba(16, 185, 129, 0.8);
+            box-shadow: 0 6px 22px rgba(16, 185, 129, 0.25);
+            transform: translateX(-3px);
         }
 
         .pkg-info h4 {
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 800;
             color: #fff;
             margin-bottom: 3px;
+            line-height: 1.45;
         }
 
         .pkg-sub {
@@ -309,21 +417,22 @@
         .pkg-action {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 9px;
             flex-shrink: 0;
         }
 
         .price-tag {
-            font-size: 14.5px;
+            font-size: 13.5px;
             font-weight: 900;
             color: #34d399;
+            white-space: nowrap;
         }
 
         .order-btn {
             background: linear-gradient(135deg, #3b82f6, #1d4ed8);
             color: #fff;
             border: none;
-            padding: 7px 14px;
+            padding: 7px 13px;
             border-radius: 10px;
             font-size: 12px;
             font-weight: 800;
@@ -333,10 +442,11 @@
         /* Tablet Section Cards */
         .tablet-card {
             background: var(--bg-card);
-            border: 1px solid rgba(245, 158, 11, 0.25);
+            border: 1px solid rgba(245, 158, 11, 0.35);
             border-radius: 18px;
             padding: 16px;
             margin-bottom: 14px;
+            animation: borderFlash 3.2s infinite ease-in-out;
         }
 
         .tablet-header {
@@ -373,10 +483,6 @@
             text-decoration: none;
             margin-bottom: 8px;
             transition: 0.2s;
-        }
-
-        .yt-btn:hover {
-            background: rgba(239, 68, 68, 0.22);
         }
 
         .cable-alert {
@@ -423,9 +529,7 @@
             cursor: pointer;
         }
 
-        .mini-tool-row:hover {
-            border-color: var(--accent);
-        }
+        .mini-tool-row:hover { border-color: var(--accent); }
 
         /* Remote Service Card */
         .remote-hero {
@@ -551,7 +655,7 @@
 
         .btn-green {
             background: linear-gradient(135deg, #25D366, #128C7E);
-            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+            animation: greenBeacon 2.2s infinite ease-in-out;
         }
 
         /* Bottom Nav */
@@ -671,6 +775,10 @@
     </style>
 </head>
 <body>
+    <!-- Ambient Neon Orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
 
     <!-- Header -->
     <header>
@@ -678,7 +786,7 @@
             <div class="brand-logo">iS</div>
             <div>
                 <div class="brand-title">iSoft Store</div>
-                <div style="font-size: 10px; color: var(--text-muted);">تهكير التابلت • إيجار وتفعيل الأدوات • خدمات أونلاين</div>
+                <div style="font-size: 10px; color: var(--text-muted);">تهكير التابلت • شحن الألعاب • آيكلود • إيجار الأدوات</div>
             </div>
         </div>
         <button class="admin-btn" onclick="openModal('adminModal')" title="معلومات الإدارة">
@@ -692,10 +800,10 @@
         <div id="page-home" class="page active">
             <div class="search-box">
                 <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" oninput="renderStore()" placeholder="ابحث باسم الأداة أو موديل التابلت (T509, A9, AN Tool...)">
+                <input type="text" id="searchInput" oninput="renderStore()" placeholder="ابحث عن أداة، تابلت، شدات ببجي، فري فاير، أو آيكلود...">
             </div>
 
-            <!-- 4 Main Sections -->
+            <!-- 6 Main Sections -->
             <div class="main-tabs">
                 <button class="tab-btn active" id="tab-rental" onclick="selectMainTab('rental')">
                     <i class="fas fa-clock"></i> إيجار أدوات
@@ -705,6 +813,12 @@
                 </button>
                 <button class="tab-btn tablet-tab" id="tab-tablet" onclick="selectMainTab('tablet')">
                     <i class="fas fa-tablet-screen-button"></i> تهكير التابلت
+                </button>
+                <button class="tab-btn games-tab" id="tab-games" onclick="selectMainTab('games')">
+                    <i class="fas fa-gamepad"></i> شحن الألعاب
+                </button>
+                <button class="tab-btn apple-tab" id="tab-apple" onclick="selectMainTab('apple')">
+                    <i class="fab fa-apple"></i> خدمات آبل وآيكلود
                 </button>
                 <button class="tab-btn remote-tab" id="tab-remote" onclick="selectMainTab('remote')">
                     <i class="fas fa-laptop-house"></i> خدمات عن بُعد
@@ -736,9 +850,9 @@
         <div id="page-guide" class="page">
             <div class="sec-title"><i class="fas fa-circle-info" style="color: var(--accent);"></i> طريقة الطلب والاستلام</div>
             <div class="box-card" style="line-height: 1.9; font-size: 13px; color: #cbd5e1;">
-                <p><strong>1. اختيار الخدمة:</strong> اختر من الأقسام الأربعة (إيجار أدوات، تفعيلات وكريدت، تهكير التابلت، أو خدمات عن بُعد).</p>
-                <p style="margin-top: 8px;"><strong>2. التحويل:</strong> اضغط <b>"طلب"</b> بجانب الباقة أو الأداة المناسبة، وحوّل المبلغ على رقم <b>فودافون كاش</b> الظاهر لك.</p>
-                <p style="margin-top: 8px;"><strong>3. إشعار الواتساب والاستلام:</strong> اكتب رقمك المحول منه واضغط <b>"تأكيد وإرسال إشعار واتساب"</b>؛ هيفتحلك محادثة واتساب مباشرة مع الإدارة بكل تفاصيل طلبك لاستلام البيانات فوراً.</p>
+                <p><strong>1. اختيار الخدمة:</strong> اختر القسم المناسب (إيجار أدوات، تفعيلات، تهكير التابلت، شحن الألعاب، خدمات آبل، أو خدمات عن بُعد).</p>
+                <p style="margin-top: 8px;"><strong>2. التحويل:</strong> اضغط <b>"طلب"</b> بجانب الباقة أو الخدمة المناسبة، وحوّل المبلغ على رقم <b>فودافون كاش</b> الظاهر لك.</p>
+                <p style="margin-top: 8px;"><strong>3. إشعار الواتساب والاستلام:</strong> اكتب بياناتك (رقم المحفظة المحول منها + ID اللعبة أو الإيميل/الرقم) واضغط <b>"تأكيد وإرسال إشعار واتساب"</b>؛ هيفتحلك محادثة واتساب مباشرة مع الإدارة لتنفيذ طلبك فوراً.</p>
             </div>
         </div>
 
@@ -806,7 +920,7 @@
             </div>
             <div class="form-group">
                 <label>الخدمة التي جربتها</label>
-                <input type="text" id="revService" class="form-control" placeholder="مثال: تهكير تابلت A9 / إيجار AN Tool">
+                <input type="text" id="revService" class="form-control" placeholder="مثال: تهكير تابلت A9 / شحن شدات ببجي">
             </div>
             <div class="form-group">
                 <label>رأيك في الخدمة</label>
@@ -1068,6 +1182,84 @@
                         { id: 'a-dft-1y', label: 'تفعيل سنة كاملة', desc: '1 Year Activation', price: 4260 }
                     ]
                 }
+            ],
+            games: [
+                {
+                    id: 'game-pubg-api',
+                    name: 'شحن شدات ببجي عالمي (ID) | PUBG UC Global',
+                    short: 'UC',
+                    color: 'linear-gradient(135deg, #f59e0b, #b45309)',
+                    packages: [
+                        { id: 'uc-60', label: 'Pubg Mobile 60 UC (AUTO API)', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 61.36 },
+                        { id: 'uc-325', label: 'Pubg Mobile 325 UC (AUTO API)', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 306.80 },
+                        { id: 'uc-660', label: 'Pubg Mobile 660 UC (AUTO API)', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 578.20 },
+                        { id: 'uc-1800', label: 'Pubg Mobile 1800 UC (AUTO API)', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 1385.91 },
+                        { id: 'uc-3850', label: 'Pubg Mobile 3850 UC (AUTO API)', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 2707.51 },
+                        { id: 'uc-8100', label: 'Pubg Mobile 8100 UC (AUTO API)', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 5353.66 },
+                        { id: 'uc-16200', label: 'Pubg Mobile 16200 UC (AUTO API)', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 10737.41 },
+                        { id: 'uc-24300', label: 'Pubg Mobile 24300 UC (AUTO API)', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 16047.41 },
+                        { id: 'uc-32400', label: 'Pubg Mobile 32400 UC (AUTO API)', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 21299.00 },
+                        { id: 'uc-40500', label: 'Pubg Mobile 40500 UC (AUTO API)', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 26667.41 }
+                    ]
+                },
+                {
+                    id: 'game-pubg-direct',
+                    name: 'Pubg Game Credits DIRECT TOP UP [ UC ] OFFICIAL',
+                    short: 'DIRECT',
+                    color: 'linear-gradient(135deg, #10b981, #047857)',
+                    packages: [
+                        { id: 'ucd-60', label: 'PUBG Mobile 60 UC [ DIRECT TOP-UP ]', desc: 'شحن مباشر رسمي بالـ ID', price: 56.05 },
+                        { id: 'ucd-300', label: 'Pubg Mobile 300 + 25 UC [ DIRECT TOP-UP ]', desc: 'شحن مباشر رسمي بالـ ID', price: 272.58 },
+                        { id: 'ucd-600', label: 'PUBG Mobile 600 + 60 UC [ DIRECT TOP-UP ]', desc: 'شحن مباشر رسمي بالـ ID (1-30 دقيقة)', price: 545.16 },
+                        { id: 'ucd-1500', label: 'PUBG Mobile 1500 + 300 UC [ DIRECT TOP-UP ]', desc: 'شحن مباشر رسمي بالـ ID', price: 1369.39 },
+                        { id: 'ucd-3000', label: 'PUBG Mobile 3000 + 850 UC [ DIRECT TOP-UP ]', desc: 'شحن مباشر رسمي بالـ ID', price: 2651.46 },
+                        { id: 'ucd-6000', label: 'PUBG Mobile 6000 + 2100 UC [ DIRECT TOP-UP ]', desc: 'شحن مباشر رسمي بالـ ID (1-60 دقيقة)', price: 5203.80 },
+                        { id: 'ucd-30000', label: 'PUBG Mobile 30000 + 10500 UC [ DIRECT TOP-UP ]', desc: 'شحن مباشر رسمي بالـ ID', price: 26824.35 }
+                    ]
+                },
+                {
+                    id: 'game-ff',
+                    name: 'شحن جواهر فري فاير (ID) Free Fire Diamond Global',
+                    short: 'FF',
+                    color: 'linear-gradient(135deg, #ef4444, #b91c1c)',
+                    packages: [
+                        { id: 'ff-100', label: 'Free Fire 100 + 10 Diamond [ DIRECT TOP-UP ]', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 73.16 },
+                        { id: 'ff-200', label: 'Free Fire 200 + 10 Diamond [ DIRECT TOP-UP ]', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 145.14 },
+                        { id: 'ff-520', label: 'Free Fire 520 + 52 Diamond [ DIRECT TOP-UP ]', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 346.92 },
+                        { id: 'ff-1060', label: 'Free Fire 1060 + 106 Diamond [ DIRECT TOP-UP ]', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 637.20 },
+                        { id: 'ff-2180', label: 'Free Fire 2180 + 218 Diamond [ DIRECT TOP-UP ]', desc: 'شحن فوري بالـ ID (1-60 دقيقة)', price: 1221.30 }
+                    ]
+                }
+            ],
+            apple: [
+                {
+                    id: 'apple-usa',
+                    name: 'Apple Store USA iTunes Account',
+                    short: 'USA',
+                    color: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
+                    packages: [
+                        { 
+                            id: 'app-usa-1', 
+                            label: 'Apple Store USA iTunes Account (ONLY) [✓ 24h Warranty]', 
+                            desc: 'حساب أيتونز أمريكي لـ Apple Store فقط (ليس آيكلود) مع أسئلة أمان وضمان 24 ساعة (التسليم من دقيقة إلى 6 ساعات)', 
+                            price: 194.11 
+                        }
+                    ]
+                },
+                {
+                    id: 'apple-recovery',
+                    name: 'استعلام واسترجاع حساب آيكلود بالرقم (iForgot Apple Mail)',
+                    short: 'iCloud',
+                    color: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+                    packages: [
+                        { 
+                            id: 'app-rec-1', 
+                            label: 'استرجاع حساب الايكلود عن طريق رقم هاتف 50% نجاح', 
+                            desc: 'iCloud mail number recovery support only (مدة التنفيذ: 10 أيام)', 
+                            price: 354.00 
+                        }
+                    ]
+                }
             ]
         };
 
@@ -1110,7 +1302,7 @@
 
         const defaultReviews = [
             { name: 'كريم محمود', service: 'تهكير تابلت A9 + إيجار AN Tool', text: 'تسلم إيدك يا هندسة، الكابل اشتغل من أول مرة والأداة اتفعلت في ثواني والتابلت خرج بره المنظومة تماماً.', time: 'منذ يومين' },
-            { name: 'عمر خالد', service: 'تهكير تابلت T509', text: 'أسرع تعامل في مصر والله، شرح الفيديو واضح جداً وأول ما حولت استلمت اليوزر والباسورد على واتساب.', time: 'منذ 4 أيام' },
+            { name: 'عمر خالد', service: 'شحن شدات ببجي UC', text: 'الشدات وصلت في أقل من 5 دقايق بالـ ID وأرخص سعر في مصر، تسلم يا ريس.', time: 'منذ 3 أيام' },
             { name: 'مصطفى طارق', service: 'خدمة سوفت وير أونلاين عن بُعد', text: 'كنت في البيت وخلصلي الجهاز أونلاين بالنت واللاب في ربع ساعة من غير ما أنزل من البيت، ثقة وأمانة.', time: 'منذ أسبوع' }
         ];
 
@@ -1232,7 +1424,7 @@
                 return;
             }
 
-            // 3. TABS: RENTAL & ACTIVATION
+            // 3. TABS: RENTAL, ACTIVATION, GAMES, APPLE
             const toolsList = storeData[activeMainTab];
 
             if (query !== '') {
@@ -1243,14 +1435,21 @@
                 const tool = toolsList.find(t => t.id === openedToolId);
                 if (!tool) { openedToolId = null; renderStore(); return; }
 
+                const catMap = {
+                    rental: 'إيجار أداة',
+                    activation: 'تفعيل / كريدت',
+                    games: 'شحن ألعاب',
+                    apple: 'خدمات آبل وآيكلود'
+                };
+
                 let html = `
                     <div class="fade-in">
                         <div class="back-bar">
                             <div style="display:flex; align-items:center; gap:10px;">
-                                <div style="width:34px; height:34px; border-radius:10px; background:${tool.color}; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:13px;">${tool.short}</div>
+                                <div style="width:34px; height:34px; border-radius:10px; background:${tool.color}; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:11px; flex-shrink:0;">${tool.short}</div>
                                 <div>
-                                    <div style="font-size:14px; font-weight:800;">${tool.name}</div>
-                                    <div style="font-size:11px; color:var(--text-muted);">${activeMainTab === 'rental' ? 'اختر مدة الإيجار' : 'اختر باقة التفعيل'}</div>
+                                    <div style="font-size:13px; font-weight:800; line-height:1.4;">${tool.name}</div>
+                                    <div style="font-size:11px; color:var(--text-muted);">اختر الباقة المناسبة</div>
                                 </div>
                             </div>
                             <button class="back-btn" onclick="backToTools()">
@@ -1262,7 +1461,7 @@
 
                 tool.packages.forEach(pkg => {
                     html += `
-                        <div class="pkg-card" onclick="openOrder('${tool.name}', '${pkg.label}', ${pkg.price})">
+                        <div class="pkg-card" onclick="openOrder('${tool.name.replace(/'/g, "")}', '${pkg.label.replace(/'/g, "")}', ${pkg.price}, '${catMap[activeMainTab]}')">
                             <div class="pkg-info">
                                 <h4>${pkg.label}</h4>
                                 <div class="pkg-sub">${pkg.desc}</div>
@@ -1280,10 +1479,13 @@
                 return;
             }
 
-            const filteredTools = toolsList.filter(t => t.name.toLowerCase().includes(query));
+            const filteredTools = toolsList.filter(t => 
+                t.name.toLowerCase().includes(query) || 
+                t.packages.some(p => p.label.toLowerCase().includes(query))
+            );
 
             if (filteredTools.length === 0) {
-                container.innerHTML = '<div style="text-align:center; padding:30px; color:var(--text-muted); font-size:13px;">لا توجد أداة بهذا الاسم في هذا القسم</div>';
+                container.innerHTML = '<div style="text-align:center; padding:30px; color:var(--text-muted); font-size:13px;">لا توجد خدمة مطابقة لبحثك في هذا القسم</div>';
                 return;
             }
 
@@ -1291,10 +1493,10 @@
             filteredTools.forEach(tool => {
                 const countLabel = tool.packages.length === 1 
                     ? `${tool.packages[0].price} ج.م` 
-                    : `${tool.packages.length} باقات متاحة`;
+                    : `${tool.packages.length} خدمات / باقات`;
                 gridHtml += `
                     <div class="tool-card" onclick="openTool('${tool.id}')">
-                        <div class="tool-icon" style="background: ${tool.color};">${tool.short}</div>
+                        <div class="tool-icon" style="background: ${tool.color}; font-size: 15px;">${tool.short}</div>
                         <div class="tool-name">${tool.name}</div>
                         <div class="tool-count">${countLabel}</div>
                     </div>
@@ -1351,17 +1553,30 @@
         }
 
         function openOrder(toolName, pkgLabel, price, customCat) {
-            const categoryText = customCat || (activeMainTab === 'rental' ? 'إيجار أداة' : 'تفعيل / كريدت');
+            const categoryText = customCat || 'خدمة متجر';
             selectedPackage = { toolName, pkgLabel, price, categoryText };
             document.getElementById('modalSummary').innerHTML = `
                 <div><strong>القسم:</strong> ${categoryText}</div>
-                <div><strong>الخدمة / الموديل:</strong> ${toolName}</div>
-                <div><strong>الباقة / الأداة:</strong> ${pkgLabel}</div>
+                <div><strong>الخدمة:</strong> ${toolName}</div>
+                <div><strong>الباقة:</strong> ${pkgLabel}</div>
                 <div><strong>المبلغ المطلوب:</strong> <span style="color:#34d399; font-weight:900; font-size:15px;">${price} جنيه مصري</span></div>
             `;
-            document.getElementById('inputLabel').innerText = activeMainTab === 'activation' 
-                ? 'رقم الهاتف المحول منه + إيميل/يوزر التفعيل' 
-                : 'رقم الهاتف المحول منه';
+            
+            let labelTxt = 'رقم الهاتف المحول منه';
+            let placeholderTxt = '01xxxxxxxxx';
+            if (activeMainTab === 'games') {
+                labelTxt = 'رقم الهاتف المحول منه + ID اللاعب في اللعبة';
+                placeholderTxt = 'مثال: 010xxxxxxxx - ID: 5123456789';
+            } else if (activeMainTab === 'apple') {
+                labelTxt = 'رقم الهاتف المحول منه + رقم الهاتف أو الإيميل المطلوب';
+                placeholderTxt = 'اكتب رقم التحويل والبيانات المطلوبة';
+            } else if (activeMainTab === 'activation') {
+                labelTxt = 'رقم الهاتف المحول منه + إيميل/يوزر التفعيل';
+                placeholderTxt = 'اكتب رقم التحويل وإيميل التفعيل';
+            }
+
+            document.getElementById('inputLabel').innerText = labelTxt;
+            document.getElementById('customerPhone').placeholder = placeholderTxt;
             openModal('orderModal');
         }
 
@@ -1375,8 +1590,8 @@
 
         function confirmOrder() {
             const phone = document.getElementById('customerPhone').value.trim();
-            if (!phone || phone.length < 10) {
-                alert('من فضلك أدخل رقم الهاتف المحول منه بشكل صحيح');
+            if (!phone || phone.length < 6) {
+                alert('من فضلك أدخل البيانات المطلوبة بشكل صحيح');
                 return;
             }
             const id = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
@@ -1403,11 +1618,11 @@
 🆔 *رقم الطلب:* ${id}
 📂 *القسم:* ${newOrder.category}
 🛠️ *الخدمة:* ${newOrder.tool}
-⏳ *الباقة / الأداة:* ${newOrder.pkg}
+📦 *الباقة:* ${newOrder.pkg}
 💰 *المبلغ:* ${newOrder.price} ج.م
 📱 *بيانات العميل / التحويل:* ${phone}
 ━━━━━━━━━━━━━━
-تم تحويل المبلغ على فودافون كاش (01505710468) وفي انتظار استلام البيانات ✅`;
+تم تحويل المبلغ على فودافون كاش (01505710468) وفي انتظار التنفيذ ✅`;
 
             const waUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(waMessage)}`;
             window.location.href = waUrl;
@@ -1424,7 +1639,7 @@
 🆔 رقم الطلب: ${o.id}
 🛠️ الخدمة: ${o.tool} (${o.pkg})
 💰 المبلغ: ${o.price} ج.م
-📱 رقم التحويل: ${o.phone}`;
+📱 البيانات: ${o.phone}`;
                 const resendUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(resendMsg)}`;
                 return `
                     <div class="box-card fade-in" style="font-size:13px; line-height:1.9;">
@@ -1434,7 +1649,7 @@
                         </div>
                         <div><strong>الخدمة:</strong> ${o.tool} - ${o.pkg}</div>
                         <div><strong>المبلغ:</strong> <span style="color:#34d399; font-weight:800;">${o.price} ج.م</span></div>
-                        <div><strong>رقم التحويل:</strong> ${o.phone}</div>
+                        <div><strong>البيانات:</strong> ${o.phone}</div>
                         <a href="${resendUrl}" target="_blank" class="btn-full btn-green" style="margin-top:10px; text-decoration:none; font-size:12px; padding:10px;">
                             <i class="fab fa-whatsapp"></i> إرسال / متابعة على واتساب
                         </a>
