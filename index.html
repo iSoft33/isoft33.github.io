@@ -2267,9 +2267,11 @@
       window.logoutUser = async () => {
         await signOut(auth);
         localStorage.removeItem('isoft_logged_user');
+        localStorage.removeItem('isoft_orders_wa');
         currentUserData = null;
         closeModal('profileModal');
         refreshUI();
+        if (window.renderMyOrders) window.renderMyOrders();
       };
 
       window.setMode = (m) => {
@@ -2335,6 +2337,7 @@
             localStorage.setItem('isoft_logged_user', JSON.stringify(currentUserData));
             document.getElementById('authModal').style.display = 'none';
             refreshUI();
+            if (window.renderMyOrders) window.renderMyOrders();
           }
         } catch (err) {
           msg.style.color = '#f87171';
@@ -2358,6 +2361,7 @@
           localStorage.setItem('isoft_logged_user', JSON.stringify(currentUserData));
           document.getElementById('authModal').style.display = 'none';
           refreshUI();
+          if (window.renderMyOrders) window.renderMyOrders();
           openModal('profileModal');
         } else {
           msg.style.color = '#f87171';
@@ -2434,49 +2438,45 @@
         }
       };
 
-      // تحديث دالة عرض "طلباتي" لتجلب حالة الطلبات الحية من السحابة تلقائياً
+      // تحديث دالة عرض "طلباتي" لتجلب طلبات الحساب المسجل فقط دون دمج طلبات المتصفح السابقة
       window.renderMyOrders = async () => {
         const list = document.getElementById('myOrdersList');
-        const localOrders = JSON.parse(localStorage.getItem('isoft_orders_wa') || '[]');
         list.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:12px; padding:12px;"><i class="fas fa-spinner fa-spin"></i> جاري تحديث حالة طلباتك...</div>';
 
         try {
           const snap = await getDocs(collection(db, "orders"));
           const cloudMap = {};
           const userCloudOrders = [];
+
           snap.forEach(d => {
             const data = d.data();
             if (data.orderId) cloudMap[data.orderId] = data;
+            // جلب طلبات هذا الحساب فقط إذا كان مسجلاً الدخول
             if (currentUserData && currentUserData.uid && data.uid === currentUserData.uid) {
               userCloudOrders.push(data);
             }
           });
 
-          // دمج طلبات الحساب المسجل مع الطلبات المحفوظة على الجهاز مع تحديث حالتها من السحابة
-          const mergedMap = new Map();
-          userCloudOrders.forEach(o => mergedMap.set(o.orderId, o));
-          localOrders.forEach(lo => {
-            if (cloudMap[lo.id]) {
-              mergedMap.set(lo.id, cloudMap[lo.id]);
-            } else if (!mergedMap.has(lo.id)) {
-              mergedMap.set(lo.id, { ...lo, orderId: lo.id, status: 'pending' });
-            }
-          });
+          let finalOrders = [];
 
-          const finalOrders = Array.from(mergedMap.values());
+          if (currentUserData && currentUserData.uid) {
+            // المستخدم مسجل دخول: اعرض طلبات حسابه من السحابة فقط
+            finalOrders = userCloudOrders;
+          } else {
+            // زائر غير مسجل: اعرض الطلبات المحفوظة على جهازه فقط
+            const localOrders = JSON.parse(localStorage.getItem('isoft_orders_wa') || '[]');
+            finalOrders = localOrders.map(lo => cloudMap[lo.id] || { ...lo, orderId: lo.id, status: 'pending' });
+          }
+
           finalOrders.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
           if (finalOrders.length === 0) {
-            list.innerHTML = '<div class="box-card" style="text-align:center; color:var(--text-muted); font-size:13px;">لم تقم بأي طلبات حتى الآن، أو استخدم مربع الاستعلام بالأعلى للبحث برقم الطلب.</div>';
+            list.innerHTML = '<div class="box-card" style="text-align:center; color:var(--text-muted); font-size:13px;">لا توجد طلبات مسجلة على هذا الحساب حتى الآن.</div>';
             return;
           }
           list.innerHTML = finalOrders.map(o => buildOrderCardHtml(o)).join('');
         } catch (e) {
-          if (localOrders.length === 0) {
-            list.innerHTML = '<div class="box-card" style="text-align:center; color:var(--text-muted); font-size:13px;">لم تقم بأي طلبات حتى الآن</div>';
-          } else {
-            list.innerHTML = localOrders.map(o => buildOrderCardHtml({ ...o, orderId: o.id })).join('');
-          }
+          list.innerHTML = '<div class="box-card" style="text-align:center; color:#f87171; font-size:13px;">تعذر تحميل الطلبات حالياً، تأكد من الاتصال بالإنترنت.</div>';
         }
       };
 
