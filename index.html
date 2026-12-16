@@ -1662,7 +1662,7 @@
         renderReviews();
     </script>
 
-    <!-- نظام تسجيل الدخول والتفعيل التلقائي برقم الموبايل (iSoft Store Auto OTP) -->
+    <!-- نظام تسجيل الدخول والتفعيل التلقائي بالإيميل وحفظ بيانات العميل (iSoft Store) -->
     <div id="authModal" style="position:fixed; inset:0; background:rgba(3,7,18,0.96); backdrop-filter:blur(8px); z-index:99999; display:flex; align-items:center; justify-content:center; padding:16px; direction:rtl; font-family:'Cairo',sans-serif;">
       <div style="background:#111827; border:1px solid rgba(59,130,246,0.45); border-radius:22px; width:100%; max-width:380px; padding:22px; color:#fff; box-shadow:0 20px 50px rgba(0,0,0,0.85);">
         
@@ -1678,34 +1678,41 @@
 
         <!-- الخطوة 1: إدخال البيانات -->
         <div id="boxForm">
-          <div id="userField" style="display:none; margin-bottom:10px;">
-            <label style="font-size:12px; color:#94a3b8;">اسم المستخدم (اليوزر)</label>
-            <input type="text" id="inUser" placeholder="مثال: Ahmed_Soft" style="width:100%; padding:10px; border-radius:10px; border:1px solid #334155; background:#070b14; color:#fff; margin-top:4px;">
+          <div id="regFields" style="display:none;">
+            <div style="margin-bottom:10px;">
+              <label style="font-size:12px; color:#94a3b8;">اسم المستخدم (اليوزر)</label>
+              <input type="text" id="inUser" placeholder="مثال: Ahmed_Soft" style="width:100%; padding:10px; border-radius:10px; border:1px solid #334155; background:#070b14; color:#fff; margin-top:4px;">
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <label style="font-size:12px; color:#94a3b8;">رقم الواتساب</label>
+              <input type="tel" id="inPhone" placeholder="010xxxxxxxx" style="width:100%; padding:10px; border-radius:10px; border:1px solid #334155; background:#070b14; color:#fff; margin-top:4px; text-align:left; direction:ltr;">
+            </div>
           </div>
 
           <div style="margin-bottom:10px;">
-            <label style="font-size:12px; color:#94a3b8;">رقم الموبايل</label>
-            <input type="tel" id="inPhone" placeholder="010xxxxxxxx" style="width:100%; padding:10px; border-radius:10px; border:1px solid #334155; background:#070b14; color:#fff; margin-top:4px; text-align:left; direction:ltr;">
+            <label style="font-size:12px; color:#94a3b8;">البريد الإلكتروني (Gmail)</label>
+            <input type="email" id="inEmail" placeholder="example@gmail.com" style="width:100%; padding:10px; border-radius:10px; border:1px solid #334155; background:#070b14; color:#fff; margin-top:4px; text-align:left; direction:ltr;">
           </div>
 
           <div style="margin-bottom:14px;">
-            <label style="font-size:12px; color:#94a3b8;">كلمة المرور</label>
+            <label style="font-size:12px; color:#94a3b8;">كلمة المرور (6 أحرف أو أرقام على الأقل)</label>
             <input type="password" id="inPass" placeholder="••••••••" style="width:100%; padding:10px; border-radius:10px; border:1px solid #334155; background:#070b14; color:#fff; margin-top:4px;">
           </div>
-
-          <div id="recaptcha-container"></div>
 
           <button type="button" onclick="submitForm()" id="btnSubmit" style="width:100%; padding:12px; border-radius:12px; border:none; background:linear-gradient(135deg,#3b82f6,#1d4ed8); color:#fff; font-weight:900; font-size:14px; cursor:pointer;">دخول</button>
         </div>
 
-        <!-- الخطوة 2: إدخال كود التفعيل -->
-        <div id="boxOtp" style="display:none; text-align:center;">
-          <div style="font-size:16px; font-weight:900; color:#34d399; margin-bottom:6px;">تم إرسال كود التفعيل لرقمك 📩</div>
-          <p style="font-size:12px; color:#cbd5e1; margin-bottom:12px;">اكتب الكود المكون من 6 أرقام لتفعيل حسابك فوراً:</p>
+        <!-- الخطوة 2: انتظار الضغط على رابط التفعيل في الإيميل -->
+        <div id="boxVerify" style="display:none; text-align:center;">
+          <div style="font-size:16px; font-weight:900; color:#34d399; margin-bottom:6px;">تم إرسال رابط التفعيل لإيميلك 📩</div>
+          <p style="font-size:12px; color:#cbd5e1; line-height:1.7; margin-bottom:14px;">
+            افتح تطبيق <b>Gmail</b> (وتأكد من مجلد الرسائل غير المرغوب فيها Spam لو موصلش في البريد الوارد)، واضغط على رابط التفعيل، وبعدها اضغط الزرار الأخضر بالأسفل:
+          </p>
           
-          <input type="text" id="inOtp" maxlength="6" placeholder="------" style="width:100%; padding:12px; border-radius:10px; border:1px solid #10b981; background:#070b14; color:#fff; text-align:center; font-size:20px; letter-spacing:8px; font-weight:900; margin-bottom:12px; direction:ltr;">
+          <button type="button" onclick="checkEmailVerified()" style="width:100%; padding:12px; border-radius:12px; border:none; background:#10b981; color:#fff; font-weight:900; font-size:14px; cursor:pointer; margin-bottom:8px;">تم التفعيل، افتح المتجر الآن ✅</button>
           
-          <button type="button" onclick="confirmCode()" style="width:100%; padding:12px; border-radius:12px; border:none; background:#10b981; color:#fff; font-weight:900; font-size:14px; cursor:pointer;">تأكيد وتفعيل الحساب</button>
+          <button type="button" onclick="resendVerification()" style="width:100%; padding:9px; border-radius:10px; border:1px solid #334155; background:transparent; color:#94a3b8; font-size:12px; font-weight:700; cursor:pointer;">إعادة إرسال رابط التفعيل</button>
         </div>
 
         <div id="msgBox" style="margin-top:10px; font-size:12px; text-align:center; color:#f87171; font-weight:700;"></div>
@@ -1714,7 +1721,7 @@
 
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-      import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+      import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
       import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
       const firebaseConfig = {
@@ -1733,8 +1740,6 @@
       auth.languageCode = 'ar';
 
       let mode = 'login';
-      let confirmationResult = null;
-      let tempAccount = null;
 
       function updateUserHeader(user) {
         const subTitle = document.querySelector('header .brand div div:last-child');
@@ -1743,7 +1748,8 @@
         }
       }
 
-      window.logoutUser = () => {
+      window.logoutUser = async () => {
+        await signOut(auth);
         localStorage.removeItem('isoft_logged_user');
         location.reload();
       };
@@ -1754,13 +1760,11 @@
         updateUserHeader(existingUser);
       }
 
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'invisible' });
-
       window.setMode = (m) => {
         mode = m;
         document.getElementById('msgBox').innerText = '';
-        document.getElementById('userField').style.display = m === 'register' ? 'block' : 'none';
-        document.getElementById('btnSubmit').innerText = m === 'register' ? 'إرسال كود التفعيل' : 'دخول';
+        document.getElementById('regFields').style.display = m === 'register' ? 'block' : 'none';
+        document.getElementById('btnSubmit').innerText = m === 'register' ? 'إنشاء حساب وإرسال رابط التفعيل' : 'دخول';
         document.getElementById('btnLogin').style.background = m === 'login' ? '#3b82f6' : '#1e293b';
         document.getElementById('btnLogin').style.color = m === 'login' ? '#fff' : '#94a3b8';
         document.getElementById('btnReg').style.background = m === 'register' ? '#3b82f6' : '#1e293b';
@@ -1768,67 +1772,97 @@
       };
 
       window.submitForm = async () => {
-        const rawPhone = document.getElementById('inPhone').value.trim();
+        const email = document.getElementById('inEmail').value.trim();
         const pass = document.getElementById('inPass').value.trim();
         const user = document.getElementById('inUser').value.trim();
+        const phone = document.getElementById('inPhone').value.trim();
         const msg = document.getElementById('msgBox');
 
-        if (!rawPhone || !pass) { msg.innerText = 'اكتب الرقم وكلمة المرور'; return; }
+        if (!email || !pass) { msg.innerText = 'اكتب الإيميل وكلمة المرور'; return; }
+        if (pass.length < 6) { msg.innerText = 'كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل'; return; }
 
-        const phone = rawPhone.startsWith('0') ? '+2' + rawPhone : (rawPhone.startsWith('+') ? rawPhone : '+20' + rawPhone);
-        const userRef = doc(db, "users", phone);
-        
+        msg.style.color = '#60a5fa';
+        msg.innerText = 'جاري المعالجة...';
+
         try {
-          const snap = await getDoc(userRef);
-
           if (mode === 'register') {
-            if (!user) { msg.innerText = 'اكتب اسم المستخدم'; return; }
-            if (snap.exists()) { msg.innerText = 'الرقم ده مسجل قبل كده، اضغط تسجيل الدخول'; return; }
+            if (!user || !phone) { msg.style.color = '#f87171'; msg.innerText = 'اكتب اسم المستخدم ورقم الواتساب'; return; }
 
-            msg.style.color = '#60a5fa';
-            msg.innerText = 'جاري إرسال الكود لرقمك...';
+            const cred = await createUserWithEmailAndPassword(auth, email, pass);
+            await sendEmailVerification(cred.user);
 
-            confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
-            tempAccount = { username: user, phone, password: pass };
+            await setDoc(doc(db, "users", cred.user.uid), {
+              uid: cred.user.uid,
+              username: user,
+              phone: phone,
+              email: email,
+              createdAt: new Date().toISOString()
+            });
+
             document.getElementById('boxForm').style.display = 'none';
             document.getElementById('tabsRow').style.display = 'none';
-            document.getElementById('boxOtp').style.display = 'block';
+            document.getElementById('boxVerify').style.display = 'block';
             msg.innerText = '';
           } else {
-            if (!snap.exists()) { msg.innerText = 'الحساب مش موجود، اعمل حساب جديد'; return; }
-            const data = snap.data();
-            if (data.password !== pass) { msg.innerText = 'كلمة المرور غلط'; return; }
+            const cred = await signInWithEmailAndPassword(auth, email, pass);
+            if (!cred.user.emailVerified) {
+              await sendEmailVerification(cred.user);
+              document.getElementById('boxForm').style.display = 'none';
+              document.getElementById('tabsRow').style.display = 'none';
+              document.getElementById('boxVerify').style.display = 'block';
+              msg.style.color = '#fbbf24';
+              msg.innerText = 'حسابك غير مفعل بعد، أرسلنا رابط التفعيل لإيميلك مجدداً.';
+              return;
+            }
 
-            localStorage.setItem('isoft_logged_user', JSON.stringify(data));
+            const snap = await getDoc(doc(db, "users", cred.user.uid));
+            const userData = snap.exists() ? snap.data() : { username: email.split('@')[0], email };
+            localStorage.setItem('isoft_logged_user', JSON.stringify(userData));
             document.getElementById('authModal').style.display = 'none';
-            updateUserHeader(data);
+            updateUserHeader(userData);
           }
         } catch (err) {
           msg.style.color = '#f87171';
-          msg.innerText = 'تأكد من تفعيل Phone في Firebase وإضافة رابط Netlify في Authorized domains';
+          if (err.code === 'auth/email-already-in-use') {
+            msg.innerText = 'هذا الإيميل مسجل بالفعل، اضغط على تسجيل الدخول';
+          } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+            msg.innerText = 'الإيميل أو كلمة المرور غير صحيحة';
+          } else if (err.code === 'auth/operation-not-allowed') {
+            msg.innerText = 'فعّل خيار Email/Password من Authentication -> Sign-in method في Firebase';
+          } else {
+            msg.innerText = 'حدث خطأ: ' + (err.code || err.message);
+          }
         }
       };
 
-      window.confirmCode = async () => {
-        const code = document.getElementById('inOtp').value.trim();
+      window.checkEmailVerified = async () => {
         const msg = document.getElementById('msgBox');
-
-        try {
-          await confirmationResult.confirm(code);
-          await setDoc(doc(db, "users", tempAccount.phone), {
-            ...tempAccount,
-            verified: true,
-            createdAt: new Date().toISOString()
-          });
-          localStorage.setItem('isoft_logged_user', JSON.stringify(tempAccount));
+        if (!auth.currentUser) return;
+        await auth.currentUser.reload();
+        if (auth.currentUser.emailVerified) {
+          const snap = await getDoc(doc(db, "users", auth.currentUser.uid));
+          const userData = snap.exists() ? snap.data() : { username: auth.currentUser.email.split('@')[0], email: auth.currentUser.email };
+          localStorage.setItem('isoft_logged_user', JSON.stringify(userData));
           document.getElementById('authModal').style.display = 'none';
-          updateUserHeader(tempAccount);
+          updateUserHeader(userData);
+        } else {
+          msg.style.color = '#f87171';
+          msg.innerText = 'لم يتم الضغط على رابط التفعيل في إيميلك بعد! افتح Gmail واضغط على الرابط.';
+        }
+      };
+
+      window.resendVerification = async () => {
+        const msg = document.getElementById('msgBox');
+        if (!auth.currentUser) return;
+        try {
+          await sendEmailVerification(auth.currentUser);
+          msg.style.color = '#34d399';
+          msg.innerText = 'تم إعادة إرسال الرابط إلى إيميلك بنجاح!';
         } catch (e) {
           msg.style.color = '#f87171';
-          msg.innerText = 'الكود غير صحيح، تأكد من الرسالة';
+          msg.innerText = 'انتظر دقيقة قبل إعادة الإرسال';
         }
       };
     </script>
 </body>
-
 </html>
