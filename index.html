@@ -789,9 +789,15 @@
                 <div style="font-size: 10px; color: var(--text-muted);">تهكير التابلت • شحن الألعاب • آيكلود • إيجار الأدوات</div>
             </div>
         </div>
-        <button class="admin-btn" onclick="openModal('adminModal')" title="معلومات الإدارة">
-            <i class="fas fa-shield-halved"></i>
-        </button>
+        <div style="display:flex; align-items:center; gap:7px;">
+            <button id="headerAccountBtn" onclick="openAccountOrAuth()" style="background:linear-gradient(135deg, rgba(59,130,246,0.2), rgba(16,185,129,0.2)); border:1px solid rgba(59,130,246,0.45); color:#fff; padding:6px 11px; border-radius:11px; font-size:11.5px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:6px;">
+                <i class="fas fa-user-circle" style="color:#60a5fa; font-size:14px;"></i>
+                <span id="headerAccountText">دخول / حسابي</span>
+            </button>
+            <button class="admin-btn" onclick="openModal('adminModal')" title="لوحة الإدارة">
+                <i class="fas fa-shield-halved"></i>
+            </button>
+        </div>
     </header>
 
     <div class="container">
@@ -886,8 +892,25 @@
                 <button class="close-btn" onclick="closeModal('orderModal')"><i class="fas fa-times"></i></button>
             </div>
             <div id="modalSummary" style="background: #070b14; padding: 12px; border-radius: 12px; font-size: 13px; line-height: 1.8;"></div>
+
+            <!-- خيار استخدام النقط للخصم (يظهر للمسجلين فقط) -->
+            <div id="pointsDiscountBox" style="display:none; background:rgba(251,191,36,0.1); border:1px solid rgba(251,191,36,0.35); border-radius:12px; padding:10px; margin-top:10px; font-size:12px;">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#fbbf24; font-weight:800;">
+                    <input type="checkbox" id="usePointsCheck" onchange="recalcOrderTotal()" style="width:16px; height:16px;">
+                    <span id="usePointsLabel">استخدام نقطي للحصول على خصم</span>
+                </label>
+            </div>
+
+            <!-- اختيار طريقة الدفع: رصيد الموقع أو فودافون كاش -->
+            <div id="paymentMethodBox" style="display:none; margin-top:10px;">
+                <div style="font-size:11.5px; color:#94a3b8; margin-bottom:5px; font-weight:700;">طريقة الدفع:</div>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" id="payVfBtn" onclick="setPayMethod('vf')" style="flex:1; padding:8px; border-radius:10px; border:1px solid #3b82f6; background:rgba(59,130,246,0.2); color:#fff; font-size:11.5px; font-weight:800; cursor:pointer;">فودافون كاش</button>
+                    <button type="button" id="payWalletBtn" onclick="setPayMethod('wallet')" style="flex:1; padding:8px; border-radius:10px; border:1px solid #334155; background:#070b14; color:#94a3b8; font-size:11.5px; font-weight:800; cursor:pointer;">رصيدي بالموقع (<span id="modalWalletBal">0</span> ج)</button>
+                </div>
+            </div>
             
-            <div class="vf-box">
+            <div id="vfPaymentSection" class="vf-box">
                 <div style="font-size: 12px; color: #93c5fd;">حوّل المبلغ على رقم فودافون كاش:</div>
                 <div class="vf-num">
                     <span>01505710468</span>
@@ -895,12 +918,12 @@
                 </div>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" style="margin-top:10px;">
                 <label id="inputLabel">رقم الهاتف المحول منه</label>
                 <input type="text" id="customerPhone" class="form-control" placeholder="01xxxxxxxxx">
             </div>
 
-            <button class="btn-full btn-green" onclick="confirmOrder()">
+            <button class="btn-full btn-green" id="confirmOrderBtn" onclick="confirmOrder()">
                 <i class="fab fa-whatsapp" style="font-size: 18px;"></i>
                 تأكيد وإرسال إشعار واتساب للإدارة
             </button>
@@ -938,9 +961,29 @@
                 <button class="close-btn" onclick="closeModal('adminModal')"><i class="fas fa-times"></i></button>
             </div>
             <div style="font-size: 13px; color: #cbd5e1; line-height: 1.8;">
-                <p>جميع الطلبات الجديدة يتم إرسالها تلقائياً كإشعار رسالة جاهزة على رقم واتساب خدمة العملاء والإدارة:</p>
-                <p style="color: #25D366; font-weight: 900; font-size: 17px; text-align: center; margin: 10px 0;">01041845043</p>
-                <p style="font-size: 12px; color: var(--text-muted);">رقم التحويل (فودافون كاش): <strong style="color:#fff;">01505710468</strong></p>
+                <p>واتساب الإدارة: <strong style="color:#25D366;">01041845043</strong> • فودافون كاش: <strong style="color:#fff;">01505710468</strong></p>
+                <hr style="border-color:rgba(255,255,255,0.08); margin:12px 0;">
+                <div style="font-weight:900; color:#60a5fa; margin-bottom:8px;"><i class="fas fa-coins"></i> شحن رصيد أو إضافة نقط لعميل (خاص بالإدارة)</div>
+                <div class="form-group">
+                    <label>باسورد الإدارة</label>
+                    <input type="password" id="adminPin" class="form-control" placeholder="اكتب رمز الإدارة (افتراضي: 2602)">
+                </div>
+                <div class="form-group">
+                    <label>إيميل العميل المسجل بالموقع</label>
+                    <input type="email" id="targetUserEmail" class="form-control" placeholder="client@gmail.com" style="direction:ltr; text-align:left;">
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:10px;">
+                    <div style="flex:1;">
+                        <label style="font-size:11px; color:#94a3b8;">إضافة رصيد (ج.م)</label>
+                        <input type="number" id="addBalanceAmt" class="form-control" placeholder="0" value="0">
+                    </div>
+                    <div style="flex:1;">
+                        <label style="font-size:11px; color:#94a3b8;">إضافة نقط</label>
+                        <input type="number" id="addPointsAmt" class="form-control" placeholder="0" value="0">
+                    </div>
+                </div>
+                <button class="btn-full" onclick="adminTopupUser()">تحديث رصيد ونقط العميل</button>
+                <div id="adminMsg" style="margin-top:8px; font-size:12px; text-align:center; font-weight:700;"></div>
             </div>
         </div>
     </div>
@@ -1552,7 +1595,7 @@
             if (pageName === 'orders') renderMyOrders();
         }
 
-        function openOrder(toolName, pkgLabel, price, customCat) {
+        function openOrder(toolName, pkgLabel, price, customCat) { if(window.prepareOrderModal) window.prepareOrderModal(toolName, pkgLabel, price, customCat);
             const categoryText = customCat || 'خدمة متجر';
             selectedPackage = { toolName, pkgLabel, price, categoryText };
             document.getElementById('modalSummary').innerHTML = `
@@ -1662,13 +1705,72 @@
         renderReviews();
     </script>
 
-    <!-- نظام تسجيل الدخول والتفعيل التلقائي بالإيميل وحفظ بيانات العميل (iSoft Store) -->
-    <div id="authModal" style="position:fixed; inset:0; background:rgba(3,7,18,0.96); backdrop-filter:blur(8px); z-index:99999; display:flex; align-items:center; justify-content:center; padding:16px; direction:rtl; font-family:'Cairo',sans-serif;">
-      <div style="background:#111827; border:1px solid rgba(59,130,246,0.45); border-radius:22px; width:100%; max-width:380px; padding:22px; color:#fff; box-shadow:0 20px 50px rgba(0,0,0,0.85);">
+    
+    <!-- نافذة حساب العميل (المحفظة + النقط + شحن الرصيد) -->
+    <div id="profileModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="font-size: 16px; font-weight: 800;"><i class="fas fa-user-astronaut" style="color:#60a5fa;"></i> حسابي في iSoft Store</h3>
+                <button class="close-btn" onclick="closeModal('profileModal')"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div style="background:#070b14; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:12px; margin-bottom:12px; font-size:13px;">
+                <div><strong>اليوزر:</strong> <span id="profName" style="color:#60a5fa;">-</span></div>
+                <div><strong>الإيميل:</strong> <span id="profEmail" style="color:#94a3b8;">-</span></div>
+                <div><strong>الواتساب:</strong> <span id="profPhone" style="color:#cbd5e1;">-</span></div>
+            </div>
+
+            <!-- كروت الرصيد والنقط -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+                <div style="background:linear-gradient(135deg, rgba(16,185,129,0.18), rgba(5,150,105,0.08)); border:1px solid rgba(16,185,129,0.4); border-radius:16px; padding:12px; text-align:center;">
+                    <div style="font-size:11px; color:#6ee7b7; font-weight:700;">رصيد المحفظة</div>
+                    <div style="font-size:20px; font-weight:900; color:#fff; margin:4px 0;"><span id="profBalance">0</span> <span style="font-size:12px;">ج.م</span></div>
+                    <button onclick="toggleTopupBox()" style="background:#10b981; color:#000; border:none; padding:4px 10px; border-radius:8px; font-size:11px; font-weight:900; cursor:pointer;">+ شحن رصيد</button>
+                </div>
+
+                <div style="background:linear-gradient(135deg, rgba(245,158,11,0.18), rgba(217,119,6,0.08)); border:1px solid rgba(245,158,11,0.4); border-radius:16px; padding:12px; text-align:center;">
+                    <div style="font-size:11px; color:#fcd34d; font-weight:700;">نقط الولاء</div>
+                    <div style="font-size:20px; font-weight:900; color:#fff; margin:4px 0;"><span id="profPoints">0</span> <span style="font-size:12px;">نقطة</span></div>
+                    <div style="font-size:10px; color:#fbbf24;">كل 10 نقط = 5 ج.م خصم</div>
+                </div>
+            </div>
+
+            <!-- قسم شحن رصيد الموقع -->
+            <div id="topupSection" style="display:none; background:#070b14; border:1px dashed rgba(16,185,129,0.5); border-radius:14px; padding:12px; margin-bottom:14px;">
+                <div style="font-size:12.5px; font-weight:800; color:#34d399; margin-bottom:6px;">شحن رصيد في محفظتك بالموقع:</div>
+                <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:8px;">1. حوّل المبلغ المطلوب على فودافون كاش: <strong style="color:#fff;">01505710468</strong> <button onclick="copyVf()" style="background:#3b82f6; border:none; color:#fff; padding:2px 7px; border-radius:6px; font-size:10px; cursor:pointer;">نسخ</button></div>
+                <div class="form-group">
+                    <label>المبلغ المحول (جنيه مصري)</label>
+                    <input type="number" id="topupAmount" class="form-control" placeholder="مثال: 100">
+                </div>
+                <div class="form-group">
+                    <label>رقم المحفظة المحول منها</label>
+                    <input type="tel" id="topupFromPhone" class="form-control" placeholder="010xxxxxxxx">
+                </div>
+                <button class="btn-full btn-green" onclick="sendTopupRequest()">
+                    <i class="fab fa-whatsapp"></i> إرسال طلب شحن الرصيد للإدارة
+                </button>
+            </div>
+
+            <div style="background:rgba(59,130,246,0.08); border-radius:12px; padding:10px; font-size:11.5px; color:#93c5fd; line-height:1.7; margin-bottom:12px;">
+                💡 <b>كيف تربح نقط؟</b> تحصل تلقائياً على <b>1 نقطة</b> مقابل كل <b>10 جنيه</b> من قيمة أي طلب تقوم به، ويمكنك استبدالها بخصم مباشر عند الدفع!
+            </div>
+
+            <button onclick="logoutUser()" style="width:100%; padding:10px; border-radius:12px; border:1px solid rgba(239,68,68,0.4); background:rgba(239,68,68,0.12); color:#f87171; font-weight:800; font-size:12.5px; cursor:pointer;">
+                <i class="fas fa-sign-out-alt"></i> تسجيل الخروج من الحساب
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل الدخول الاختيارية (تفتح فقط عند الضغط على دخول / حسابي) -->
+    <div id="authModal" style="position:fixed; inset:0; background:rgba(3,7,18,0.92); backdrop-filter:blur(8px); z-index:99999; display:none; align-items:center; justify-content:center; padding:16px; direction:rtl; font-family:'Cairo',sans-serif;">
+      <div style="background:#111827; border:1px solid rgba(59,130,246,0.45); border-radius:22px; width:100%; max-width:380px; padding:22px; color:#fff; box-shadow:0 20px 50px rgba(0,0,0,0.85); position:relative;">
         
+        <button onclick="document.getElementById('authModal').style.display='none'" style="position:absolute; top:14px; left:14px; background:rgba(255,255,255,0.08); border:none; color:#fff; width:30px; height:30px; border-radius:50%; cursor:pointer;"><i class="fas fa-times"></i></button>
+
         <div style="text-align:center; margin-bottom:14px;">
-          <div style="font-size:18px; font-weight:900; color:#60a5fa;">iSoft Store</div>
-          <div style="font-size:11px; color:#94a3b8;">سجّل دخولك أو أنشئ حسابك لمتابعة طلباتك</div>
+          <div style="font-size:18px; font-weight:900; color:#60a5fa;">حسابك في iSoft Store</div>
+          <div style="font-size:11px; color:#94a3b8;">سجّل لجمع النقط، شحن الرصيد، ومتابعة طلباتك</div>
         </div>
 
         <div id="tabsRow" style="display:flex; gap:8px; margin-bottom:16px;">
@@ -1676,7 +1778,6 @@
           <button type="button" onclick="setMode('register')" id="btnReg" style="flex:1; padding:10px; border-radius:10px; border:none; background:#1e293b; color:#94a3b8; font-weight:900; cursor:pointer;">حساب جديد</button>
         </div>
 
-        <!-- الخطوة 1: إدخال البيانات -->
         <div id="boxForm">
           <div id="regFields" style="display:none;">
             <div style="margin-bottom:10px;">
@@ -1703,15 +1804,12 @@
           <button type="button" onclick="submitForm()" id="btnSubmit" style="width:100%; padding:12px; border-radius:12px; border:none; background:linear-gradient(135deg,#3b82f6,#1d4ed8); color:#fff; font-weight:900; font-size:14px; cursor:pointer;">دخول</button>
         </div>
 
-        <!-- الخطوة 2: انتظار الضغط على رابط التفعيل في الإيميل -->
         <div id="boxVerify" style="display:none; text-align:center;">
           <div style="font-size:16px; font-weight:900; color:#34d399; margin-bottom:6px;">تم إرسال رابط التفعيل لإيميلك 📩</div>
           <p style="font-size:12px; color:#cbd5e1; line-height:1.7; margin-bottom:14px;">
-            افتح تطبيق <b>Gmail</b> (وتأكد من مجلد الرسائل غير المرغوب فيها Spam لو موصلش في البريد الوارد)، واضغط على رابط التفعيل، وبعدها اضغط الزرار الأخضر بالأسفل:
+            افتح تطبيق <b>Gmail</b> (وتأكد من مجلد Spam لو موصلش في البريد الوارد)، واضغط على رابط التفعيل، وبعدها اضغط الزرار الأخضر:
           </p>
-          
-          <button type="button" onclick="checkEmailVerified()" style="width:100%; padding:12px; border-radius:12px; border:none; background:#10b981; color:#fff; font-weight:900; font-size:14px; cursor:pointer; margin-bottom:8px;">تم التفعيل، افتح المتجر الآن ✅</button>
-          
+          <button type="button" onclick="checkEmailVerified()" style="width:100%; padding:12px; border-radius:12px; border:none; background:#10b981; color:#fff; font-weight:900; font-size:14px; cursor:pointer; margin-bottom:8px;">تم التفعيل، افتح حسابي ✅</button>
           <button type="button" onclick="resendVerification()" style="width:100%; padding:9px; border-radius:10px; border:1px solid #334155; background:transparent; color:#94a3b8; font-size:12px; font-weight:700; cursor:pointer;">إعادة إرسال رابط التفعيل</button>
         </div>
 
@@ -1722,7 +1820,7 @@
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
       import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-      import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+      import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, query, where, getDocs, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
       const firebaseConfig = {
         apiKey: "AIzaSyCvFL_L1trYeA-D__cvUUTq4cHhm_dgEjU",
@@ -1740,25 +1838,291 @@
       auth.languageCode = 'ar';
 
       let mode = 'login';
+      let currentUserData = JSON.parse(localStorage.getItem('isoft_logged_user') || 'null');
+      let currentPayMethod = 'vf';
+      let baseOrderPrice = 0;
+      let finalOrderPrice = 0;
+      let pointsUsed = 0;
 
-      function updateUserHeader(user) {
-        const subTitle = document.querySelector('header .brand div div:last-child');
-        if (subTitle && user && user.username) {
-          subTitle.innerHTML = `أهلاً <b>${user.username}</b> • <span onclick="logoutUser()" style="color:#f87171; cursor:pointer; text-decoration:underline;">خروج</span>`;
+      async function syncUserFromCloud() {
+        if (!currentUserData || !currentUserData.uid) return;
+        try {
+          const snap = await getDoc(doc(db, "users", currentUserData.uid));
+          if (snap.exists()) {
+            currentUserData = snap.data();
+            localStorage.setItem('isoft_logged_user', JSON.stringify(currentUserData));
+            refreshUI();
+          }
+        } catch (e) {}
+      }
+
+      function refreshUI() {
+        const btnText = document.getElementById('headerAccountText');
+        if (currentUserData) {
+          const bal = Number(currentUserData.balance || 0);
+          const pts = Number(currentUserData.points || 0);
+          btnText.innerHTML = `${currentUserData.username} • <span style="color:#34d399;">${bal} ج</span> • <span style="color:#fbbf24;">${pts}★</span>`;
+          document.getElementById('profName').innerText = currentUserData.username || '-';
+          document.getElementById('profEmail').innerText = currentUserData.email || '-';
+          document.getElementById('profPhone').innerText = currentUserData.phone || '-';
+          document.getElementById('profBalance').innerText = bal;
+          document.getElementById('profPoints').innerText = pts;
+        } else {
+          btnText.innerText = 'دخول / حسابي';
         }
       }
 
+      refreshUI();
+      syncUserFromCloud();
+
+      window.openAccountOrAuth = async () => {
+        if (currentUserData) {
+          await syncUserFromCloud();
+          openModal('profileModal');
+        } else {
+          document.getElementById('authModal').style.display = 'flex';
+        }
+      };
+
+      window.toggleTopupBox = () => {
+        const box = document.getElementById('topupSection');
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      };
+
+      window.sendTopupRequest = () => {
+        const amt = Number(document.getElementById('topupAmount').value);
+        const fromPh = document.getElementById('topupFromPhone').value.trim();
+        if (!amt || amt < 10 || !fromPh) {
+          alert('من فضلك أدخل المبلغ ورقم المحفظة المحول منها');
+          return;
+        }
+        const msg = `💰 *طلب شحن رصيد محفظة - iSoft Store*
+━━━━━━━━━━━━━━
+👤 *اسم العميل:* ${currentUserData.username}
+📧 *الإيميل:* ${currentUserData.email}
+💵 *المبلغ المحول:* ${amt} ج.م
+📱 *رقم التحويل:* ${fromPh}
+━━━━━━━━━━━━━━
+تم التحويل على فودافون كاش (01505710468) برجاء إضافة الرصيد لحسابي ✅`;
+        window.location.href = `https://wa.me/201041845043?text=${encodeURIComponent(msg)}`;
+      };
+
+      // Admin Topup Function
+      window.adminTopupUser = async () => {
+        const pin = document.getElementById('adminPin').value.trim();
+        const targetEmail = document.getElementById('targetUserEmail').value.trim().toLowerCase();
+        const addBal = Number(document.getElementById('addBalanceAmt').value || 0);
+        const addPts = Number(document.getElementById('addPointsAmt').value || 0);
+        const adminMsg = document.getElementById('adminMsg');
+
+        if (pin !== '2602') {
+          adminMsg.style.color = '#f87171';
+          adminMsg.innerText = 'باسورد الإدارة غير صحيح!';
+          return;
+        }
+        if (!targetEmail) {
+          adminMsg.style.color = '#f87171';
+          adminMsg.innerText = 'اكتب إيميل العميل!';
+          return;
+        }
+
+        adminMsg.style.color = '#60a5fa';
+        adminMsg.innerText = 'جاري البحث وتحديث الحساب...';
+
+        try {
+          const q = query(collection(db, "users"), where("email", "==", targetEmail));
+          const querySnapshot = await getDocs(q);
+          if (querySnapshot.empty) {
+            adminMsg.style.color = '#f87171';
+            adminMsg.innerText = 'لم يتم العثور على عميل بهذا الإيميل!';
+            return;
+          }
+          const userDoc = querySnapshot.docs[0];
+          await updateDoc(doc(db, "users", userDoc.id), {
+            balance: increment(addBal),
+            points: increment(addPts)
+          });
+          adminMsg.style.color = '#34d399';
+          adminMsg.innerText = `تم بنجاح! أضيف ${addBal} ج.م و ${addPts} نقطة لحساب ${userDoc.data().username} ✅`;
+          if (currentUserData && currentUserData.uid === userDoc.id) {
+            await syncUserFromCloud();
+          }
+        } catch (err) {
+          adminMsg.style.color = '#f87171';
+          adminMsg.innerText = 'خطأ: ' + err.message;
+        }
+      };
+
+      // Order Modal Integration for Points & Wallet
+      window.prepareOrderModal = (toolName, pkgLabel, price, customCat) => {
+        baseOrderPrice = Number(price);
+        finalOrderPrice = baseOrderPrice;
+        pointsUsed = 0;
+        currentPayMethod = 'vf';
+
+        const ptsBox = document.getElementById('pointsDiscountBox');
+        const payBox = document.getElementById('paymentMethodBox');
+        const chk = document.getElementById('usePointsCheck');
+        chk.checked = false;
+
+        if (currentUserData) {
+          const userPts = Number(currentUserData.points || 0);
+          const userBal = Number(currentUserData.balance || 0);
+          document.getElementById('modalWalletBal').innerText = userBal;
+          payBox.style.display = 'block';
+
+          if (userPts >= 10) {
+            const maxDiscount = Math.min(Math.floor(userPts / 10) * 5, Math.floor(baseOrderPrice * 0.5));
+            const ptsNeeded = (maxDiscount / 5) * 10;
+            if (maxDiscount >= 5) {
+              ptsBox.style.display = 'block';
+              document.getElementById('usePointsLabel').innerText = `استبدال ${ptsNeeded} نقطة بخصم ${maxDiscount} ج.م على هذا الطلب`;
+              chk.dataset.discount = maxDiscount;
+              chk.dataset.pts = ptsNeeded;
+            } else {
+              ptsBox.style.display = 'none';
+            }
+          } else {
+            ptsBox.style.display = 'none';
+          }
+        } else {
+          ptsBox.style.display = 'none';
+          payBox.style.display = 'none';
+        }
+        window.setPayMethod('vf');
+        window.recalcOrderTotal();
+      };
+
+      window.setPayMethod = (m) => {
+        currentPayMethod = m;
+        const vfSec = document.getElementById('vfPaymentSection');
+        const vfBtn = document.getElementById('payVfBtn');
+        const wBtn = document.getElementById('payWalletBtn');
+        const cBtn = document.getElementById('confirmOrderBtn');
+
+        if (m === 'wallet') {
+          vfSec.style.display = 'none';
+          wBtn.style.borderColor = '#10b981';
+          wBtn.style.background = 'rgba(16,185,129,0.2)';
+          wBtn.style.color = '#fff';
+          vfBtn.style.borderColor = '#334155';
+          vfBtn.style.background = '#070b14';
+          vfBtn.style.color = '#94a3b8';
+          cBtn.innerHTML = `<i class="fas fa-wallet"></i> دفع من رصيدي وإرسال الطلب واتساب`;
+        } else {
+          vfSec.style.display = 'block';
+          vfBtn.style.borderColor = '#3b82f6';
+          vfBtn.style.background = 'rgba(59,130,246,0.2)';
+          vfBtn.style.color = '#fff';
+          wBtn.style.borderColor = '#334155';
+          wBtn.style.background = '#070b14';
+          wBtn.style.color = '#94a3b8';
+          cBtn.innerHTML = `<i class="fab fa-whatsapp" style="font-size: 18px;"></i> تأكيد وإرسال إشعار واتساب للإدارة`;
+        }
+      };
+
+      window.recalcOrderTotal = () => {
+        const chk = document.getElementById('usePointsCheck');
+        if (chk && chk.checked) {
+          const disc = Number(chk.dataset.discount || 0);
+          pointsUsed = Number(chk.dataset.pts || 0);
+          finalOrderPrice = Math.max(1, baseOrderPrice - disc);
+        } else {
+          pointsUsed = 0;
+          finalOrderPrice = baseOrderPrice;
+        }
+        const earnedPts = Math.max(1, Math.floor(finalOrderPrice / 10));
+        const summary = document.getElementById('modalSummary');
+        if (summary && window.selectedPackage) {
+          summary.innerHTML = `
+            <div><strong>القسم:</strong> ${window.selectedPackage.categoryText}</div>
+            <div><strong>الخدمة:</strong> ${window.selectedPackage.toolName}</div>
+            <div><strong>الباقة:</strong> ${window.selectedPackage.pkgLabel}</div>
+            <div><strong>المبلغ المطلوب:</strong> <span style="color:#34d399; font-weight:900; font-size:15px;">${finalOrderPrice} جنيه مصري</span> ${pointsUsed > 0 ? `<span style="color:#fbbf24; font-size:11px;">(بعد خصم ${pointsUsed} نقطة)</span>` : ''}</div>
+            ${currentUserData ? `<div style="color:#fbbf24; font-size:11.5px; margin-top:3px;">🎁 ستربح <b>+${earnedPts} نقطة</b> عند إتمام هذا الطلب!</div>` : `<div style="color:#94a3b8; font-size:11px; margin-top:3px;">💡 سجّل حساباً مجانياً لتربح <b>+${earnedPts} نقطة</b> على هذا الطلب!</div>`}
+          `;
+        }
+      };
+
+      // Override global confirmOrder to handle Wallet Deduction + Adding Earned Points
+      window.confirmOrder = async () => {
+        const phone = document.getElementById('customerPhone').value.trim();
+        if (!phone || phone.length < 5) {
+          alert('من فضلك أدخل البيانات المطلوبة بشكل صحيح');
+          return;
+        }
+
+        let payText = 'تحويل فودافون كاش (01505710468)';
+        const earnedPts = Math.max(1, Math.floor(finalOrderPrice / 10));
+
+        if (currentPayMethod === 'wallet') {
+          if (!currentUserData) { alert('سجل دخولك أولاً لاستخدام رصيد المحفظة'); return; }
+          const bal = Number(currentUserData.balance || 0);
+          if (bal < finalOrderPrice) {
+            alert(`رصيدك الحالي (${bal} ج.م) غير كافٍ. اشحن رصيدك أو ادفع فودافون كاش.`);
+            return;
+          }
+          payText = `تم الخصم من رصيد المحفظة بالموقع (${finalOrderPrice} ج.م)`;
+        }
+
+        if (currentUserData && currentUserData.uid) {
+          try {
+            const updates = {
+              points: increment(earnedPts - pointsUsed)
+            };
+            if (currentPayMethod === 'wallet') {
+              updates.balance = increment(-finalOrderPrice);
+            }
+            await updateDoc(doc(db, "users", currentUserData.uid), updates);
+            await syncUserFromCloud();
+          } catch (e) { console.error(e); }
+        }
+
+        const id = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+        const now = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+        const newOrder = {
+          id,
+          category: window.selectedPackage.categoryText,
+          tool: window.selectedPackage.toolName,
+          pkg: window.selectedPackage.pkgLabel,
+          price: finalOrderPrice,
+          phone,
+          time: now
+        };
+
+        const orders = JSON.parse(localStorage.getItem('isoft_orders_wa') || '[]');
+        orders.unshift(newOrder);
+        localStorage.setItem('isoft_orders_wa', JSON.stringify(orders));
+        closeModal('orderModal');
+        document.getElementById('customerPhone').value = '';
+
+        const userLine = currentUserData ? `
+👤 *العميل المسجل:* ${currentUserData.username} (${currentUserData.email})` : '';
+        const waMessage = 
+`🔔 *طلب جديد من متجر iSoft Store*
+━━━━━━━━━━━━━━
+🆔 *رقم الطلب:* ${id}${userLine}
+📂 *القسم:* ${newOrder.category}
+🛠️ *الخدمة:* ${newOrder.tool}
+📦 *الباقة:* ${newOrder.pkg}
+💰 *المبلغ:* ${newOrder.price} ج.م
+💳 *طريقة الدفع:* ${payText}
+📱 *بيانات العميل / التحويل:* ${phone}
+━━━━━━━━━━━━━━
+في انتظار التنفيذ ✅`;
+
+        window.location.href = `https://wa.me/201041845043?text=${encodeURIComponent(waMessage)}`;
+      };
+
+      // Auth Logic
       window.logoutUser = async () => {
         await signOut(auth);
         localStorage.removeItem('isoft_logged_user');
-        location.reload();
+        currentUserData = null;
+        closeModal('profileModal');
+        refreshUI();
       };
-
-      const existingUser = JSON.parse(localStorage.getItem('isoft_logged_user') || 'null');
-      if (existingUser) {
-        document.getElementById('authModal').style.display = 'none';
-        updateUserHeader(existingUser);
-      }
 
       window.setMode = (m) => {
         mode = m;
@@ -1772,7 +2136,7 @@
       };
 
       window.submitForm = async () => {
-        const email = document.getElementById('inEmail').value.trim();
+        const email = document.getElementById('inEmail').value.trim().toLowerCase();
         const pass = document.getElementById('inPass').value.trim();
         const user = document.getElementById('inUser').value.trim();
         const phone = document.getElementById('inPhone').value.trim();
@@ -1791,13 +2155,16 @@
             const cred = await createUserWithEmailAndPassword(auth, email, pass);
             await sendEmailVerification(cred.user);
 
-            await setDoc(doc(db, "users", cred.user.uid), {
+            const newUserDoc = {
               uid: cred.user.uid,
               username: user,
               phone: phone,
               email: email,
+              balance: 0,
+              points: 5, // هدية 5 نقط ترحيبية عند التسجيل
               createdAt: new Date().toISOString()
-            });
+            };
+            await setDoc(doc(db, "users", cred.user.uid), newUserDoc);
 
             document.getElementById('boxForm').style.display = 'none';
             document.getElementById('tabsRow').style.display = 'none';
@@ -1816,10 +2183,10 @@
             }
 
             const snap = await getDoc(doc(db, "users", cred.user.uid));
-            const userData = snap.exists() ? snap.data() : { username: email.split('@')[0], email };
-            localStorage.setItem('isoft_logged_user', JSON.stringify(userData));
+            currentUserData = snap.exists() ? snap.data() : { uid: cred.user.uid, username: email.split('@')[0], email, balance: 0, points: 0 };
+            localStorage.setItem('isoft_logged_user', JSON.stringify(currentUserData));
             document.getElementById('authModal').style.display = 'none';
-            updateUserHeader(userData);
+            refreshUI();
           }
         } catch (err) {
           msg.style.color = '#f87171';
@@ -1827,8 +2194,6 @@
             msg.innerText = 'هذا الإيميل مسجل بالفعل، اضغط على تسجيل الدخول';
           } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
             msg.innerText = 'الإيميل أو كلمة المرور غير صحيحة';
-          } else if (err.code === 'auth/operation-not-allowed') {
-            msg.innerText = 'فعّل خيار Email/Password من Authentication -> Sign-in method في Firebase';
           } else {
             msg.innerText = 'حدث خطأ: ' + (err.code || err.message);
           }
@@ -1841,10 +2206,11 @@
         await auth.currentUser.reload();
         if (auth.currentUser.emailVerified) {
           const snap = await getDoc(doc(db, "users", auth.currentUser.uid));
-          const userData = snap.exists() ? snap.data() : { username: auth.currentUser.email.split('@')[0], email: auth.currentUser.email };
-          localStorage.setItem('isoft_logged_user', JSON.stringify(userData));
+          currentUserData = snap.exists() ? snap.data() : { uid: auth.currentUser.uid, username: auth.currentUser.email.split('@')[0], email: auth.currentUser.email, balance: 0, points: 5 };
+          localStorage.setItem('isoft_logged_user', JSON.stringify(currentUserData));
           document.getElementById('authModal').style.display = 'none';
-          updateUserHeader(userData);
+          refreshUI();
+          openModal('profileModal');
         } else {
           msg.style.color = '#f87171';
           msg.innerText = 'لم يتم الضغط على رابط التفعيل في إيميلك بعد! افتح Gmail واضغط على الرابط.';
