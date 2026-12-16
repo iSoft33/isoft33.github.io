@@ -1603,9 +1603,11 @@
             if (pageName === 'orders') renderMyOrders();
         }
 
-        function openOrder(toolName, pkgLabel, price, customCat) { if(window.prepareOrderModal) window.prepareOrderModal(toolName, pkgLabel, price, customCat);
+        function openOrder(toolName, pkgLabel, price, customCat) {
             const categoryText = customCat || 'خدمة متجر';
             selectedPackage = { toolName, pkgLabel, price, categoryText };
+            window.selectedPackage = selectedPackage;
+            if(window.prepareOrderModal) window.prepareOrderModal(toolName, pkgLabel, price, customCat);
             document.getElementById('modalSummary').innerHTML = `
                 <div><strong>القسم:</strong> ${categoryText}</div>
                 <div><strong>الخدمة:</strong> ${toolName}</div>
@@ -2176,13 +2178,22 @@
         }
       };
 
+      let isSubmittingOrder = false;
       // تأكيد الطلب: يحفظ الطلب في لوحة إدارة الموقع + يخصم الرصيد/النقط + يفتح واتساب
       window.confirmOrder = async () => {
+        if (isSubmittingOrder) return;
         const phone = document.getElementById('customerPhone').value.trim();
         if (!phone || phone.length < 5) {
           alert('من فضلك أدخل البيانات المطلوبة بشكل صحيح');
           return;
         }
+        const btn = document.getElementById('confirmOrderBtn');
+        const origBtnHtml = btn.innerHTML;
+        isSubmittingOrder = true;
+        btn.disabled = true;
+        btn.style.opacity = '0.6';
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري تنفيذ الطلب...';
+        try {
 
         let payText = 'فودافون كاش (01505710468)';
         const earnedPts = Math.max(1, Math.floor(finalOrderPrice / 10));
@@ -2260,7 +2271,15 @@
 ━━━━━━━━━━━━━━
 الطلب مسجل في لوحة الإدارة وفي انتظار التنفيذ ✅`;
 
-        window.location.href = `https://wa.me/201041845043?text=${encodeURIComponent(waMessage)}`;
+        const waUrl = `https://wa.me/201041845043?text=${encodeURIComponent(waMessage)}`;
+        alert(`✅ تم استلام طلبك بنجاح!\nرقم الطلب: ${id}\nالمبلغ: ${newOrder.price} ج.م\nسيتم تحويلك للواتساب الآن للتأكيد.`);
+        window.location.href = waUrl;
+        } finally {
+          isSubmittingOrder = false;
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          btn.innerHTML = origBtnHtml;
+        }
       };
 
       // ================= تسجيل الدخول والحسابات =================
