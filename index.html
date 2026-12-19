@@ -3039,5 +3039,56 @@ header{backdrop-filter:blur(18px) saturate(150%)}
 })();
 </script>
 
+
+<style id="admin-modal-mobile-fix">
+/* Fix: keep the admin dialog above every blurred/animated page layer. */
+#adminModal.modal-overlay{
+  position:fixed!important; inset:0!important; z-index:1000000!important;
+  display:none; align-items:center!important; justify-content:center!important;
+  padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom))!important;
+  background:rgba(0,0,0,.78)!important;
+  -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px);
+  isolation:isolate; overflow-y:auto!important; box-sizing:border-box;
+}
+#adminModal.modal-overlay.open{display:flex!important; visibility:visible!important; opacity:1!important;}
+#adminModal .modal-box{
+  position:relative!important; z-index:1000001!important; display:block!important;
+  visibility:visible!important; opacity:1!important; pointer-events:auto!important;
+  width:min(100%,460px)!important; max-height:calc(100dvh - 40px)!important;
+  overflow-y:auto!important; margin:auto!important; transform:none;
+  animation:adminDialogIn .28s ease-out both!important;
+}
+@keyframes adminDialogIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#adminModal .modal-box{animation:none!important}}
+</style>
+<script id="admin-modal-mobile-fix-js">
+(function(){
+  const originalOpenModal=window.openModal;
+  window.openModal=function(id){
+    if(id==='adminModal'){
+      const modal=document.getElementById('adminModal');
+      if(!modal)return;
+      modal.classList.add('open');
+      modal.style.display='flex';
+      modal.style.visibility='visible';
+      modal.style.opacity='1';
+      document.body.style.overflow='hidden';
+      return;
+    }
+    if(typeof originalOpenModal==='function')return originalOpenModal(id);
+  };
+  const originalCloseModal=window.closeModal;
+  window.closeModal=function(id){
+    if(id==='adminModal'){
+      const modal=document.getElementById('adminModal');
+      if(modal){modal.classList.remove('open');modal.style.display='none';}
+      document.body.style.overflow='';
+      return;
+    }
+    if(typeof originalCloseModal==='function')return originalCloseModal(id);
+  };
+})();
+</script>
+
 </body>
 </html>
