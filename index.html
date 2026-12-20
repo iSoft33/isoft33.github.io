@@ -1614,17 +1614,13 @@ function toolPic(t) {
             }
         ];
 
-        const defaultReviews = [
-            { name: 'كريم محمود', service: 'تهكير تابلت A9 + إيجار AN Tool', text: 'تسلم إيدك يا هندسة، الكابل اشتغل من أول مرة والأداة اتفعلت في ثواني والتابلت خرج بره المنظومة تماماً.', time: 'منذ يومين' },
-            { name: 'عمر خالد', service: 'شحن شدات ببجي UC', text: 'الشدات وصلت في أقل من 5 دقايق بالـ ID وأرخص سعر في مصر، تسلم يا ريس.', time: 'منذ 3 أيام' },
-            { name: 'مصطفى طارق', service: 'خدمة سوفت وير أونلاين عن بُعد', text: 'كنت في البيت وخلصلي الجهاز أونلاين بالنت واللاب في ربع ساعة من غير ما أنزل من البيت، ثقة وأمانة.', time: 'منذ أسبوع' }
-        ];
+        const defaultReviews = [];
 
         let activeMainTab = 'rental';
         let openedToolId = null;
         let selectedPackage = null;
         let orders = JSON.parse(localStorage.getItem('isoft_orders_wa') || '[]');
-        let reviews = JSON.parse(localStorage.getItem('isoft_reviews') || 'null') || defaultReviews;
+        let reviews = [];
 
         function selectMainTab(tab) {
             activeMainTab = tab;
@@ -2916,6 +2912,91 @@ window.removeService = async (id, btn) => {
   if (btn.innerText !== 'دوس تاني للتأكيد') { btn.innerText = 'دوس تاني للتأكيد'; return; }
   await deleteDoc(doc(db, 'services', id)); await deleteDoc(doc(db, 'contacts', id)); loadServices();
 };
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, setDoc, deleteDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const app = getApp(), auth = getAuth(app), db = getFirestore(app);
+const ADMIN_R = 'youssefsheha386@gmail.com';
+const escR = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cloudReviews = [], isAdminR = false;
+
+function agoR(t) {
+  const m = Math.floor((Date.now() - Number(t || 0)) / 60000);
+  if (!t || m < 1) return 'الآن';
+  if (m < 60) return 'منذ ' + m + ' دقيقة';
+  const h = Math.floor(m / 60); if (h < 24) return 'منذ ' + h + ' ساعة';
+  const d = Math.floor(h / 24); if (d < 30) return 'منذ ' + d + ' يوم';
+  const mo = Math.floor(d / 30); if (mo < 12) return 'منذ ' + mo + ' شهر';
+  return 'منذ ' + Math.floor(mo / 12) + ' سنة';
+}
+
+window.renderReviews = function () {
+  const list = document.getElementById('reviewsList');
+  if (!list) return;
+  if (!cloudReviews.length) {
+    list.innerHTML = '<div class="review-card" style="text-align:center; color:var(--text-muted); font-size:12.5px;">لسه مفيش تقييمات، كن أول من يقيّم ⭐</div>';
+    return;
+  }
+  list.innerHTML = cloudReviews.map(r => `
+    <div class="review-card">
+      <div class="review-top">
+        <div>
+          <strong style="font-size:13px; color:#fff;">${escR(r.name)}</strong>
+          <span style="font-size:10.5px; color:#b3a1ff; margin-right:6px;">(${escR(r.service)})</span>
+        </div>
+        <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+      </div>
+      <p style="font-size:12.5px; color:#cbd5e1; line-height:1.7;">${escR(r.text)}</p>
+      <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">${agoR(r.createdAt)}</div>
+      ${isAdminR ? `<button onclick="removeReview('${escR(r.id)}', this)" style="margin-top:6px; background:#dc2626; color:#fff; border:0; border-radius:8px; padding:4px 10px; font-size:11px; cursor:pointer;">حذف</button>` : ''}
+    </div>`).join('');
+};
+
+window.loadReviews = async function () {
+  await auth.authStateReady();
+  const u = auth.currentUser;
+  isAdminR = !!u && u.emailVerified && u.email === ADMIN_R;
+  try {
+    const snap = await getDocs(query(collection(db, 'reviews'), orderBy('createdAt', 'desc'), limit(200)));
+    cloudReviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (e) {
+    console.error(e);
+    cloudReviews = [];
+  }
+  window.renderReviews();
+};
+
+window.submitReview = async function () {
+  await auth.authStateReady();
+  const u = auth.currentUser;
+  if (!u || !u.emailVerified) { alert('سجّل دخول بحسابك وفعّل الإيميل الأول عشان تنشر تقييمك'); return; }
+  const name = document.getElementById('revName').value.trim().slice(0, 40);
+  const service = (document.getElementById('revService').value.trim() || 'عميل iSoft Store').slice(0, 80);
+  const text = document.getElementById('revText').value.trim().slice(0, 500);
+  if (!name || !text) { alert('من فضلك اكتب اسمك ورأيك في الخدمة'); return; }
+  try {
+    await setDoc(doc(db, 'reviews', u.uid), { uid: u.uid, name, service, text, createdAt: Date.now() });
+    document.getElementById('revName').value = '';
+    document.getElementById('revService').value = '';
+    document.getElementById('revText').value = '';
+    closeModal('reviewModal');
+    await window.loadReviews();
+  } catch (e) {
+    console.error(e);
+    alert('التقييم ماتبعتش، حاول تاني');
+  }
+};
+
+window.removeReview = async function (id, btn) {
+  if (btn.innerText !== 'دوس تاني للتأكيد') { btn.innerText = 'دوس تاني للتأكيد'; return; }
+  try { await deleteDoc(doc(db, 'reviews', id)); } catch (e) { console.error(e); }
+  window.loadReviews();
+};
+
+window.loadReviews();
+auth.onAuthStateChanged(() => window.loadReviews());
 </script>
 </body>
 </html>
