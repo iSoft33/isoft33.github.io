@@ -2110,15 +2110,15 @@ function toolPic(t) {
 
     <script>
 // ===== إشعارات تيليجرام للإدارة =====
-// املأ القيمتين دول بعد ما تعمل البوت (الخطوات اتشرحت في الشات). لو سيبتهم فاضيين مفيش إشعارات.
-const TG_BOT_TOKEN = '9139103621:AAEAbH4b_92fuA-VY4Gj8ILrGuSv1qRSLdg';
-const TG_CHAT_ID = '7883468811';
+// الـ Token محفوظ في Cloudflare Worker (مش في الموقع). حط رابط الـ Worker هنا.
+const NOTIFY_URL = 'https://isofttelegram.youssefsheha386.workers.dev';
 window.notifyAdmin = function (text) {
-    if (!TG_BOT_TOKEN || !TG_CHAT_ID) return;
+    if (!NOTIFY_URL) return;
     try {
-        fetch('https://api.telegram.org/bot' + TG_BOT_TOKEN + '/sendMessage', {
+        fetch(NOTIFY_URL, {
             method: 'POST',
-            body: new URLSearchParams({ chat_id: TG_CHAT_ID, text: String(text).slice(0, 3500) })
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: String(text).slice(0, 3500) })
         }).catch(() => {});
     } catch (e) {}
 };
