@@ -1717,20 +1717,51 @@ function toolPic(t) {
                             <div style="font-weight:900; color:#34d399; margin-bottom:6px;"><i class="fas fa-check-circle"></i> كل اللي هنحتاجه منك:</div>
                             <div>1️⃣ جهاز <b>لابتوب أو كمبيوتر</b> (ويندوز).</div>
                             <div>2️⃣ اتصال <b>إنترنت مستقر وكويس</b> + كابل USB.</div>
-                            <div>3️⃣ تواصل معنا لتحديد الخدمة وتنفيذها فوراً عن بُعد.</div>
+                            <div>3️⃣ املا بيانات طلبك تحت وفريقنا هيتواصل معاك لتنفيذ الخدمة عن بُعد.</div>
                         </div>
 
-                        <div style="background:rgba(37,211,102,0.1); border:1px dashed rgba(37,211,102,0.4); border-radius:12px; padding:10px; margin-bottom:14px;">
-                            <div style="font-size:11.5px; color:var(--text-muted);">رقم خدمة العملاء والتواصل المباشر:</div>
-                            <div style="font-size:18px; font-weight:900; color:#25D366; letter-spacing:1px; margin-top:2px;">01041845043</div>
+                        <div style="background:rgba(251,191,36,0.1); border:1px dashed rgba(251,191,36,0.45); border-radius:12px; padding:10px; margin-bottom:14px;">
+                            <div style="font-size:11.5px; color:var(--text-muted);">تكلفة الخدمة عن بُعد:</div>
+                            <div style="font-size:22px; font-weight:900; color:#fbbf24; margin-top:2px;">20 جنيه</div>
                         </div>
 
-                        <a href="https://wa.me/${ADMIN_WHATSAPP}?text=${remoteMsg}" target="_blank" class="btn-full btn-green">
-                            <i class="fab fa-whatsapp" style="font-size:19px;"></i>
-                            تواصل معنا الآن لطلب خدمة أونلاين
-                        </a>
+                        <div class="form-group" style="text-align:right;">
+                            <label>اسمك</label>
+                            <input type="text" id="rqName" class="form-control" maxlength="60" placeholder="مثال: أحمد محمد">
+                        </div>
+                        <div class="form-group" style="text-align:right;">
+                            <label>رقم الموبايل (واتساب)</label>
+                            <input type="tel" id="rqPhone" class="form-control" maxlength="20" placeholder="01xxxxxxxxx">
+                        </div>
+                        <div class="form-group" style="text-align:right;">
+                            <label>الخدمة المطلوبة</label>
+                            <input type="text" id="rqService" class="form-control" maxlength="100" placeholder="مثال: تهكير تابلت A9 / تخطي حساب">
+                        </div>
+                        <div class="form-group" style="text-align:right;">
+                            <label>بيانات الجهاز وتفاصيل المشكلة</label>
+                            <textarea id="rqDetails" class="form-control" rows="4" maxlength="1000" placeholder="موديل الجهاز، الإصدار، المشكلة بالتفصيل..."></textarea>
+                        </div>
+                        <div class="vf-box" style="text-align:right;">
+                            <div style="font-size: 12px; color: #cfc4ff;">حوّل 20 جنيه على رقم فودافون كاش:</div>
+                            <div class="vf-num">
+                                <span>01505710468</span>
+                                <button class="copy-btn" onclick="copyVf()"><i class="fas fa-copy"></i> نسخ</button>
+                            </div>
+                        </div>
+                        <div class="form-group" style="text-align:right; margin-top:10px;">
+                            <label>رقم الهاتف المحول منه</label>
+                            <input type="tel" id="rqFromPhone" class="form-control" maxlength="20" placeholder="01xxxxxxxxx">
+                        </div>
+                        <div id="rqMsg" style="font-size:12.5px; margin-bottom:8px; min-height:18px;"></div>
+                        <button class="btn-full btn-green" id="rqBtn" onclick="submitRemoteRequest()">
+                            <i class="fas fa-paper-plane" style="font-size:16px;"></i>
+                            إرسال الطلب
+                        </button>
+                        <div style="font-size:11px; color:var(--text-muted); margin-top:8px;">بعد ما تحوّل الـ 20 جنيه وتبعت الطلب، حد من الفريق هيتواصل معاك على الرقم اللي كتبته.</div>
+                        <div id="rqAdminList" style="margin-top:16px; text-align:right;"></div>
                     </div>
                 `;
+                if (window.initRemoteRequests) window.initRemoteRequests();
                 return;
             }
 
@@ -2997,6 +3028,88 @@ window.removeReview = async function (id, btn) {
 
 window.loadReviews();
 auth.onAuthStateChanged(() => window.loadReviews());
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, addDoc, updateDoc, deleteDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const app = getApp(), auth = getAuth(app), db = getFirestore(app);
+const ADMIN_Q = 'youssefsheha386@gmail.com';
+const escQ = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $q = id => document.getElementById(id);
+
+function waLink(p) {
+  let n = String(p || '').replace(/\D/g, '');
+  if (n.startsWith('00')) n = n.slice(2);
+  else if (n.startsWith('0')) n = '2' + n;
+  return 'https://wa.me/' + n;
+}
+function whenQ(t) { try { return new Date(Number(t)).toLocaleString('ar-EG'); } catch (e) { return ''; } }
+
+window.initRemoteRequests = async function () {
+  try {
+    const u = JSON.parse(localStorage.getItem('isoft_logged_user') || 'null');
+    if (u) { if ($q('rqName') && u.username) $q('rqName').value = u.username; if ($q('rqPhone') && u.phone) $q('rqPhone').value = u.phone; }
+  } catch (e) {}
+  await window.loadRemoteRequests();
+};
+
+window.submitRemoteRequest = async function () {
+  const msg = t => { if ($q('rqMsg')) $q('rqMsg').innerHTML = t; };
+  await auth.authStateReady();
+  const u = auth.currentUser;
+  if (!u || !u.emailVerified) return msg('<span style="color:#fbbf24;">سجّل دخول بحسابك وفعّل الإيميل الأول عشان تبعت الطلب</span>');
+  const name = $q('rqName').value.trim(), phone = $q('rqPhone').value.trim(), fromPhone = $q('rqFromPhone').value.trim();
+  const serviceName = $q('rqService').value.trim(), details = $q('rqDetails').value.trim();
+  if (name.length < 2 || phone.replace(/\D/g, '').length < 10 || serviceName.length < 3 || details.length < 5 || fromPhone.replace(/\D/g, '').length < 10)
+    return msg('<span style="color:#f87171;">كمّل كل البيانات (الاسم، رقمك، الخدمة، التفاصيل، ورقم التحويل)</span>');
+  const btn = $q('rqBtn'); btn.disabled = true;
+  try {
+    await addDoc(collection(db, 'serviceRequests'), {
+      uid: u.uid, name, phone, fromPhone, serviceName, details, fee: 20, status: 'new', createdAt: Date.now()
+    });
+    ['rqService', 'rqDetails'].forEach(i => $q(i).value = '');
+    msg('<span style="color:#34d399;">وصل طلبك ✅ حد من الفريق هيتواصل معاك قريب</span>');
+    window.loadRemoteRequests();
+  } catch (e) {
+    console.error(e);
+    msg('<span style="color:#f87171;">الطلب ماتبعتش، حاول تاني</span>');
+  }
+  btn.disabled = false;
+};
+
+window.loadRemoteRequests = async function () {
+  const box = $q('rqAdminList');
+  if (!box) return;
+  await auth.authStateReady();
+  const u = auth.currentUser;
+  if (!(u && u.emailVerified && u.email === ADMIN_Q)) { box.innerHTML = ''; return; }
+  try {
+    const snap = await getDocs(query(collection(db, 'serviceRequests'), orderBy('createdAt', 'desc'), limit(100)));
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    box.innerHTML = '<div style="font-weight:900; color:#34d399; margin-bottom:8px;"><i class="fas fa-inbox"></i> طلبات الخدمات عن بُعد (للإدارة فقط)</div>'
+      + (rows.map(r => `
+      <div class="box-card" style="margin-bottom:8px; line-height:1.9; font-size:12.5px;">
+        <div><b>${escQ(r.name)}</b> ${r.status === 'done' ? '<span style="color:#34d399;">• تم التواصل</span>' : '<span style="color:#fbbf24;">• جديد</span>'}</div>
+        <div>الخدمة: <b>${escQ(r.serviceName)}</b></div>
+        <div style="color:#cbd5e1; white-space:pre-wrap;">${escQ(r.details)}</div>
+        <div>رقم التحويل (فودافون كاش): <b style="color:#fbbf24;">${escQ(r.fromPhone)}</b> — ${escQ(r.fee ?? 20)} جنيه</div>
+        <div>الرقم: <b>${escQ(r.phone)}</b> — <a href="${escQ(waLink(r.phone))}" target="_blank" style="color:#25D366;">واتساب</a></div>
+        <div style="font-size:10.5px; color:var(--text-muted);">${escQ(whenQ(r.createdAt))}</div>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          ${r.status === 'done' ? '' : `<button class="btn-full" style="padding:6px;" onclick="markRequestDone('${escQ(r.id)}')">تم التواصل</button>`}
+          <button class="btn-full" style="padding:6px; background:#dc2626; color:#fff;" onclick="removeRequest('${escQ(r.id)}', this)">حذف</button>
+        </div>
+      </div>`).join('') || '<div class="box-card" style="text-align:center;">مفيش طلبات لسه</div>');
+  } catch (e) { console.error(e); box.innerHTML = ''; }
+};
+
+window.markRequestDone = async id => { try { await updateDoc(doc(db, 'serviceRequests', id), { status: 'done' }); } catch (e) { console.error(e); } window.loadRemoteRequests(); };
+window.removeRequest = async (id, btn) => {
+  if (btn.innerText !== 'دوس تاني للتأكيد') { btn.innerText = 'دوس تاني للتأكيد'; return; }
+  try { await deleteDoc(doc(db, 'serviceRequests', id)); } catch (e) { console.error(e); }
+  window.loadRemoteRequests();
+};
 </script>
 </body>
 </html>
