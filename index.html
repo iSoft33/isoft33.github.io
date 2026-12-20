@@ -2596,7 +2596,32 @@ function toolPic(t) {
             timeStr: new Date().toLocaleString('ar-EG')
           });
           await batch.commit();
-          
+
+          // إرسال إشعار تيليجرام بعد نجاح حفظ الطلب في Firebase فقط.
+          // فشل الإشعار لا يلغي الطلب ولا يمنع ظهور إيصال العميل.
+          fetch('https://isofttelegram.youssefsheha386.workers.dev', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              orderId: id,
+              tool: window.selectedPackage.toolName,
+              pkg: window.selectedPackage.pkgLabel,
+              price: finalOrderPrice,
+              phone: phone
+            })
+          }).then(async (response) => {
+            if (!response.ok) {
+              console.error('Telegram notification failed:', response.status);
+              return;
+            }
+            const result = await response.json().catch(() => null);
+            if (!result || result.success !== true) {
+              console.error('Telegram notification was not confirmed:', result);
+            }
+          }).catch((error) => {
+            console.error('Telegram notification request failed:', error);
+          });
+
           await syncUserFromCloud();
         } catch (e) {
           console.error(e);
