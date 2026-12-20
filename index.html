@@ -2108,7 +2108,22 @@ function toolPic(t) {
       </div>
     </div>
 
-    <script type="module">
+    <script>
+// ===== إشعارات تيليجرام للإدارة =====
+// املأ القيمتين دول بعد ما تعمل البوت (الخطوات اتشرحت في الشات). لو سيبتهم فاضيين مفيش إشعارات.
+const TG_BOT_TOKEN = '9139103621:AAEAbH4b_92fuA-VY4Gj8ILrGuSv1qRSLdg';
+const TG_CHAT_ID = '7883468811';
+window.notifyAdmin = function (text) {
+    if (!TG_BOT_TOKEN || !TG_CHAT_ID) return;
+    try {
+        fetch('https://api.telegram.org/bot' + TG_BOT_TOKEN + '/sendMessage', {
+            method: 'POST',
+            body: new URLSearchParams({ chat_id: TG_CHAT_ID, text: String(text).slice(0, 3500) })
+        }).catch(() => {});
+    } catch (e) {}
+};
+</script>
+<script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
       import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
       import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, collection, query, where, getDocs, increment, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -2241,6 +2256,7 @@ function toolPic(t) {
             createdAt: new Date().toISOString(),
             timeStr: new Date().toLocaleString('ar-EG')
           });
+          window.notifyAdmin('💰 طلب شحن رصيد\nالعميل: ' + currentUserData.username + '\nالمبلغ: ' + amt + ' جنيه\nمحول من: ' + fromPh);
         } catch (e) { console.error(e); }
 
         const msg = `💰 *طلب شحن رصيد محفظة - iSoft Store*
@@ -2300,16 +2316,12 @@ function toolPic(t) {
           } else {
             ordersDiv.innerHTML = allOrders.map(o => {
               const isDone = o.status === 'done';
-              const isRejected = o.status === 'rejected';
-              const statusColor = isDone ? '#34d399' : (isRejected ? '#f87171' : '#fbbf24');
-              const statusBg = isDone ? 'rgba(16,185,129,0.2)' : (isRejected ? 'rgba(239,68,68,0.18)' : 'rgba(245,158,11,0.2)');
-              const statusText = isDone ? 'تم التنفيذ ✅' : (isRejected ? 'مرفوض ❌' : 'قيد الانتظار ⏳');
               return `
-                <div style="background:#070b14; border:1px solid ${isDone ? 'rgba(16,185,129,0.35)' : (isRejected ? 'rgba(239,68,68,0.4)' : 'rgba(245,158,11,0.45)')}; border-radius:12px; padding:10px; margin-bottom:8px; font-size:12px; line-height:1.7;">
+                <div style="background:#070b14; border:1px solid ${isDone ? 'rgba(16,185,129,0.35)' : 'rgba(245,158,11,0.45)'}; border-radius:12px; padding:10px; margin-bottom:8px; font-size:12px; line-height:1.7;">
                   <div style="display:flex; justify-content:space-between; align-items:center;">
                     <strong style="color:#b3a1ff;">${o.orderId || 'طلب'}</strong>
-                    <span style="padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:800; background:${statusBg}; color:${statusColor};">
-                      ${statusText}
+                    <span style="padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:800; background:${isDone ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)'}; color:${isDone ? '#34d399' : '#fbbf24'};">
+                      ${isDone ? 'تم التنفيذ ✅' : 'قيد الانتظار ⏳'}
                     </span>
                   </div>
                   <div><strong>العميل:</strong> ${o.username || 'زائر'} ${o.email ? `(${o.email})` : ''}</div>
@@ -2319,7 +2331,7 @@ function toolPic(t) {
                   <div><strong>بيانات العميل:</strong> <span style="color:#fff;">${o.phone}</span></div>
                   <div style="font-size:10px; color:#64748b;">${o.timeStr || ''}</div>
                   ${o.adminReply ? `<div style="background:rgba(16,185,129,0.12); border:1px dashed rgba(16,185,129,0.4); padding:6px 8px; border-radius:8px; margin-top:4px; color:#6ee7b7; font-size:11.5px;"><strong>بيانات التسليم:</strong> ${o.adminReply}</div>` : ''}
-                  ${o.status === 'pending' || !o.status ? `<button onclick="markOrderDone('${o.docId}')" style="margin-top:6px; width:100%; padding:6px; border-radius:8px; border:none; background:#10b981; color:#000; font-weight:900; font-size:11.5px; cursor:pointer;">تأكيد تنفيذ الطلب وإرسال البيانات ✅</button><button onclick="rejectOrder('${o.docId}')" style="margin-top:6px; width:100%; padding:7px; border-radius:8px; border:1px solid #ef4444; background:rgba(239,68,68,0.13); color:#f87171; font-weight:900; font-size:11.5px; cursor:pointer;">رفض الطلب الوهمي ❌</button>` : ''}
+                  ${!isDone ? `<button onclick="markOrderDone('${o.docId}')" style="margin-top:6px; width:100%; padding:6px; border-radius:8px; border:none; background:#10b981; color:#000; font-weight:900; font-size:11.5px; cursor:pointer;">تأكيد تنفيذ الطلب وإرسال البيانات ✅</button>` : ''}
                 </div>
               `;
             }).join('');
@@ -2383,30 +2395,6 @@ function toolPic(t) {
         } catch (err) {
           ordersDiv.innerHTML = `<div style="color:#f87171; font-size:12px; padding:10px;">خطأ في التحميل: ${err.message}</div>`;
         }
-      };
-
-      // رفض الطلبات الوهمية فقط؛ لا يتم حذف الطلب أو رد أي رصيد/نقاط.
-      window.rejectOrder = async (orderDocId) => {
-        if (!isAdminUnlocked) return;
-        if (!confirm('هل أنت متأكد من رفض هذا الطلب؟\nسيتم تغيير حالته إلى مرفوض فقط، دون استرداد أي مبلغ أو نقاط.')) return;
-        try {
-          await runTransaction(db, async tx => {
-            const ref = doc(db, 'orders', orderDocId);
-            const snap = await tx.get(ref);
-            if (!snap.exists()) throw new Error('الطلب غير موجود');
-            const o = snap.data();
-            if (o.status !== 'pending' && o.status) throw new Error('لا يمكن رفض طلب حالته ليست قيد الانتظار');
-            tx.update(ref, { status: 'rejected', rejectedAt: new Date().toISOString() });
-            if (o.trackingToken) {
-              tx.update(doc(db, 'publicOrderStatus', o.trackingToken), {
-                status: 'rejected',
-                updatedAt: new Date().toISOString()
-              });
-            }
-          });
-          await window.loadAdminData();
-          alert('تم رفض الطلب. لم يتم استرداد أي رصيد أو نقاط.');
-        } catch (e) { alert('تعذر رفض الطلب: ' + e.message); }
       };
 
       window.markOrderDone = async (orderDocId) => {
@@ -2624,38 +2612,15 @@ function toolPic(t) {
             timeStr: new Date().toLocaleString('ar-EG')
           });
           await batch.commit();
-
-          // إرسال إشعار تيليجرام بعد نجاح حفظ الطلب في Firebase فقط.
-          // فشل الإشعار لا يلغي الطلب ولا يمنع ظهور إيصال العميل.
-          fetch('https://isofttelegram.youssefsheha386.workers.dev', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              orderId: id,
-              tool: window.selectedPackage.toolName,
-              pkg: window.selectedPackage.pkgLabel,
-              price: finalOrderPrice,
-              phone: phone
-            })
-          }).then(async (response) => {
-            if (!response.ok) {
-              console.error('Telegram notification failed:', response.status);
-              return;
-            }
-            const result = await response.json().catch(() => null);
-            if (!result || result.success !== true) {
-              console.error('Telegram notification was not confirmed:', result);
-            }
-          }).catch((error) => {
-            console.error('Telegram notification request failed:', error);
-          });
-
+          
           await syncUserFromCloud();
         } catch (e) {
           console.error(e);
           alert('الطلب ماتسجلش، حاول تاني أو كلمنا على واتساب\n(كود الخطأ: ' + (e && e.code ? e.code : 'unknown') + ')');
           return;
         }
+
+        window.notifyAdmin('🛒 طلب جديد ' + id + '\n' + window.selectedPackage.toolName + ' - ' + window.selectedPackage.pkgLabel + '\nالمبلغ: ' + finalOrderPrice + ' جنيه\nالدفع: ' + (currentPayMethod === 'wallet' ? 'رصيد الموقع' : 'فودافون كاش') + '\nالبيانات: ' + phone);
 
         const newOrder = {
           id,
@@ -2749,6 +2714,7 @@ function toolPic(t) {
               createdAt: new Date().toISOString()
             };
             await setDoc(doc(db, "users", cred.user.uid), newUserDoc);
+            window.notifyAdmin('👤 حساب جديد\nالاسم: ' + user + '\nالإيميل: ' + email + '\nالواتساب: ' + phone);
 
             document.getElementById('boxForm').style.display = 'none';
             document.getElementById('tabsRow').style.display = 'none';
@@ -2806,12 +2772,9 @@ function toolPic(t) {
       // ================= تتبع آمن للطلبات =================
       function buildOrderCardHtml(o, publicOnly = false) {
         const isDone = o.status === 'done';
-        const isRejected = o.status === 'rejected';
         const statusBadge = isDone
           ? `<span style="background:rgba(16,185,129,0.2); color:#34d399; padding:3px 9px; border-radius:8px; font-size:11px; font-weight:800;">تم التنفيذ ✅</span>`
-          : isRejected
-            ? `<span style="background:rgba(239,68,68,0.18); color:#f87171; padding:3px 9px; border-radius:8px; font-size:11px; font-weight:800;">مرفوض ❌</span>`
-            : `<span style="background:rgba(245,158,11,0.2); color:#fbbf24; padding:3px 9px; border-radius:8px; font-size:11px; font-weight:800;">قيد التنفيذ ⏳</span>`;
+          : `<span style="background:rgba(245,158,11,0.2); color:#fbbf24; padding:3px 9px; border-radius:8px; font-size:11px; font-weight:800;">قيد التنفيذ ⏳</span>`;
         // لا نعرض أي بيانات شخصية أو بيانات تسليم في سجل التتبع العام.
         const privateDetails = publicOnly ? '' : `
           <div><strong>البيانات المسجلة:</strong> ${o.phone || '-'}</div>
@@ -2820,13 +2783,12 @@ function toolPic(t) {
         const resendMsg = `🔔 *استعلام عن طلب - iSoft Store*\n🆔 رقم الطلب: ${oid}\n🛠️ الخدمة: ${o.tool} (${o.pkg})\n💰 المبلغ: ${o.price} جنيه`;
         const resendUrl = `https://wa.me/201041845043?text=${encodeURIComponent(resendMsg)}`;
         return `
-          <div class="box-card fade-in" style="font-size:13px; line-height:1.9; border-color:${isDone ? 'rgba(16,185,129,0.4)' : (isRejected ? 'rgba(239,68,68,0.4)' : 'rgba(255,255,255,0.08)')};">
+          <div class="box-card fade-in" style="font-size:13px; line-height:1.9; border-color:${isDone ? 'rgba(16,185,129,0.4)' : 'rgba(255,255,255,0.08)'};">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><strong style="color:#b3a1ff; font-size:14px;">${oid}</strong>${statusBadge}</div>
             <div><strong>الخدمة:</strong> ${o.tool || '-'} - ${o.pkg || '-'}</div>
             <div><strong>المبلغ:</strong> <span style="color:#34d399; font-weight:800;">${o.price ?? '-'} جنيه</span></div>
             ${privateDetails}
             ${o.timeStr || o.time ? `<div style="font-size:11px; color:#64748b;">${o.timeStr || o.time}</div>` : ''}
-            ${isRejected ? `<div style="font-size:11.5px; color:#f87171; margin-top:7px;">تم رفض هذا الطلب من الإدارة.</div>` : ''}
             ${publicOnly && isDone ? `<div style="font-size:11.5px; color:#fbbf24; margin-top:7px;">تم تنفيذ الطلب. للحصول على بيانات التسليم تواصل مع الإدارة عبر واتساب.</div>` : ''}
             <a href="${resendUrl}" target="_blank" rel="noopener noreferrer" class="btn-full btn-green" style="margin-top:10px; text-decoration:none; font-size:12px; padding:9px;"><i class="fab fa-whatsapp"></i> تواصل بخصوص هذا الطلب على واتساب</a>
           </div>`;
@@ -2962,6 +2924,7 @@ window.addService = async () => {
     batch.set(ref, { uid: u.uid, seller: me.data()?.username || 'عضو', title, desc, price, status: 'pending' });
     batch.set(doc(db, 'contacts', ref.id), { uid: u.uid, phone });
     await batch.commit();
+    window.notifyAdmin('🆕 خدمة جديدة من عضو تنتظر الموافقة\n' + title + ' - ' + price + ' جنيه');
     ['svcTitle','svcDesc','svcPrice','svcPhone'].forEach(i => $(i).value = '');
     msg('وصلت للإدارة، هتظهر بعد الموافقة ✅');
     loadServices();
@@ -3129,6 +3092,7 @@ window.submitRemoteRequest = async function () {
     await addDoc(collection(db, 'serviceRequests'), {
       uid: u.uid, name, phone, fromPhone, serviceName, details, fee: 20, status: 'new', createdAt: Date.now()
     });
+    window.notifyAdmin('🛠 طلب خدمة عن بُعد\nالاسم: ' + name + '\nالخدمة: ' + serviceName + '\nرقم العميل: ' + phone + '\nمحول من: ' + fromPhone + ' (20 جنيه)\n' + details.slice(0, 300));
     ['rqService', 'rqDetails'].forEach(i => $q(i).value = '');
     msg('<span style="color:#34d399;">وصل طلبك ✅ حد من الفريق هيتواصل معاك قريب</span>');
     window.loadRemoteRequests();
