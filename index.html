@@ -2316,12 +2316,13 @@ window.notifyAdmin = function (text) {
           } else {
             ordersDiv.innerHTML = allOrders.map(o => {
               const isDone = o.status === 'done';
+              const isRej = o.status === 'rejected';
               return `
-                <div style="background:#070b14; border:1px solid ${isDone ? 'rgba(16,185,129,0.35)' : 'rgba(245,158,11,0.45)'}; border-radius:12px; padding:10px; margin-bottom:8px; font-size:12px; line-height:1.7;">
+                <div style="background:#070b14; border:1px solid ${isDone ? 'rgba(16,185,129,0.35)' : isRej ? 'rgba(239,68,68,0.45)' : 'rgba(245,158,11,0.45)'}; border-radius:12px; padding:10px; margin-bottom:8px; font-size:12px; line-height:1.7;">
                   <div style="display:flex; justify-content:space-between; align-items:center;">
                     <strong style="color:#b3a1ff;">${o.orderId || 'طلب'}</strong>
-                    <span style="padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:800; background:${isDone ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)'}; color:${isDone ? '#34d399' : '#fbbf24'};">
-                      ${isDone ? 'تم التنفيذ ✅' : 'قيد الانتظار ⏳'}
+                    <span style="padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:800; background:${isDone ? 'rgba(16,185,129,0.2)' : isRej ? 'rgba(239,68,68,0.2)' : 'rgba(245,158,11,0.2)'}; color:${isDone ? '#34d399' : isRej ? '#f87171' : '#fbbf24'};">
+                      ${isDone ? 'تم التنفيذ ✅' : isRej ? 'مرفوض ❌' : 'قيد الانتظار ⏳'}
                     </span>
                   </div>
                   <div><strong>العميل:</strong> ${o.username || 'زائر'} ${o.email ? `(${o.email})` : ''}</div>
@@ -2330,8 +2331,8 @@ window.notifyAdmin = function (text) {
                   ${o.pointsUsed ? `<div>نقط مستخدمة: ${Number(o.pointsUsed)}</div>` : ''}
                   <div><strong>بيانات العميل:</strong> <span style="color:#fff;">${o.phone}</span></div>
                   <div style="font-size:10px; color:#64748b;">${o.timeStr || ''}</div>
-                  ${o.adminReply ? `<div style="background:rgba(16,185,129,0.12); border:1px dashed rgba(16,185,129,0.4); padding:6px 8px; border-radius:8px; margin-top:4px; color:#6ee7b7; font-size:11.5px;"><strong>بيانات التسليم:</strong> ${o.adminReply}</div>` : ''}
-                  ${!isDone ? `<button onclick="markOrderDone('${o.docId}')" style="margin-top:6px; width:100%; padding:6px; border-radius:8px; border:none; background:#10b981; color:#000; font-weight:900; font-size:11.5px; cursor:pointer;">تأكيد تنفيذ الطلب وإرسال البيانات ✅</button>` : ''}
+                  ${o.adminReply ? `<div style="background:rgba(16,185,129,0.12); border:1px dashed rgba(16,185,129,0.4); padding:6px 8px; border-radius:8px; margin-top:4px; color:#6ee7b7; font-size:11.5px;"><strong>${isRej ? 'سبب الرفض' : 'بيانات التسليم'}:</strong> ${o.adminReply}</div>` : ''}
+                  ${!isDone && !isRej ? `<button onclick="markOrderDone('${o.docId}')" style="margin-top:6px; width:100%; padding:6px; border-radius:8px; border:none; background:#10b981; color:#000; font-weight:900; font-size:11.5px; cursor:pointer;">تأكيد تنفيذ الطلب وإرسال البيانات ✅</button><button onclick="rejectOrder('${o.docId}')" style="margin-top:6px; width:100%; padding:6px; border-radius:8px; border:none; background:#dc2626; color:#fff; font-weight:900; font-size:11.5px; cursor:pointer;">رفض الطلب ❌</button>` : ''}
                 </div>
               `;
             }).join('');
@@ -2343,7 +2344,7 @@ window.notifyAdmin = function (text) {
           topSnap.forEach(d => allTopups.push({ ...clean(d.data()), docId: d.id }));
           allTopups.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 
-          const pendingTopups = allTopups.filter(t => t.status !== 'approved');
+          const pendingTopups = allTopups.filter(t => t.status !== 'approved' && t.status !== 'rejected');
           document.getElementById('admTopupsCount').innerText = pendingTopups.length;
 
           if (allTopups.length === 0) {
@@ -2351,16 +2352,17 @@ window.notifyAdmin = function (text) {
           } else {
             topupsDiv.innerHTML = allTopups.map(t => {
               const approved = t.status === 'approved';
+              const rejectedT = t.status === 'rejected';
               return `
                 <div style="background:#070b14; border:1px solid ${approved ? 'rgba(16,185,129,0.3)' : 'rgba(124,92,255,0.45)'}; border-radius:12px; padding:10px; margin-bottom:8px; font-size:12px; line-height:1.7;">
                   <div style="display:flex; justify-content:space-between;">
                     <strong style="color:#fff;">${t.username}</strong>
-                    <span style="color:${approved ? '#34d399' : '#fbbf24'}; font-weight:800;">${approved ? 'تم الشحن ✅' : 'بانتظار التأكيد'}</span>
+                    <span style="color:${approved ? '#34d399' : rejectedT ? '#f87171' : '#fbbf24'}; font-weight:800;">${approved ? 'تم الشحن ✅' : rejectedT ? 'مرفوض ❌' : 'بانتظار التأكيد'}</span>
                   </div>
                   <div style="color:#94a3b8; font-size:11px;">${t.email}</div>
                   <div><strong>المبلغ المحول:</strong> <span style="color:#34d399; font-weight:900;">${t.amount} جنيه</span> من رقم <b>${t.fromPhone}</b></div>
                   <div style="font-size:10px; color:#64748b;">${t.timeStr || ''}</div>
-                  ${!approved ? `<button onclick="approveTopup('${t.docId}', '${t.uid}', ${t.amount})" style="margin-top:6px; width:100%; padding:7px; border-radius:8px; border:none; background:#7c5cff; color:#fff; font-weight:900; font-size:11.5px; cursor:pointer;">موافقة وإضافة ${t.amount} جنيه لحسابه ✅</button>` : ''}
+                  ${!approved && !rejectedT ? `<button onclick="approveTopup('${t.docId}', '${t.uid}', ${t.amount})" style="margin-top:6px; width:100%; padding:7px; border-radius:8px; border:none; background:#7c5cff; color:#fff; font-weight:900; font-size:11.5px; cursor:pointer;">موافقة وإضافة ${t.amount} جنيه لحسابه ✅</button><button onclick="rejectTopup('${t.docId}')" style="margin-top:6px; width:100%; padding:7px; border-radius:8px; border:none; background:#dc2626; color:#fff; font-weight:900; font-size:11.5px; cursor:pointer;">رفض الطلب ❌</button>` : ''}
                 </div>
               `;
             }).join('');
@@ -2415,6 +2417,45 @@ window.notifyAdmin = function (text) {
               });
             }
             if (o.uid !== 'guest' && o.earnPts) tx.update(doc(db, "users", o.uid), { points: increment(o.earnPts) });
+          });
+          await window.loadAdminData();
+        } catch (e) { alert('خطأ: ' + e.message); }
+      };
+
+      window.rejectOrder = async (orderDocId) => {
+        const reason = prompt("اكتب سبب رفض الطلب (هيظهر للعميل). لو الدفع كان من رصيد الموقع هيتم رد المبلغ والنقط تلقائيًا:");
+        if (reason === null) return;
+        try {
+          await runTransaction(db, async tx => {
+            const ref = doc(db, "orders", orderDocId);
+            const o = (await tx.get(ref)).data();
+            if (o.status === 'done' || o.status === 'rejected') return;
+            tx.update(ref, { status: 'rejected', adminReply: reason.trim() || 'تم رفض الطلب' });
+            if (o.trackingToken) {
+              tx.update(doc(db, "publicOrderStatus", o.trackingToken), {
+                status: 'rejected',
+                updatedAt: new Date().toISOString()
+              });
+            }
+            if (o.uid && o.uid !== 'guest') {
+              const upd = {};
+              if (o.payMethod === 'wallet') upd.balance = increment(Number(o.price));
+              if (o.pointsUsed) upd.points = increment(Number(o.pointsUsed));
+              if (Object.keys(upd).length) tx.update(doc(db, "users", o.uid), upd);
+            }
+          });
+          await window.loadAdminData();
+        } catch (e) { alert('خطأ: ' + e.message); }
+      };
+
+      window.rejectTopup = async (topupDocId) => {
+        if (!confirm('رفض طلب شحن الرصيد ده؟')) return;
+        try {
+          await runTransaction(db, async tx => {
+            const ref = doc(db, "topups", topupDocId);
+            const t = (await tx.get(ref)).data();
+            if (t.status === 'approved') throw new Error('الطلب ده اتشحن قبل كده');
+            tx.update(ref, { status: 'rejected' });
           });
           await window.loadAdminData();
         } catch (e) { alert('خطأ: ' + e.message); }
@@ -2772,13 +2813,15 @@ window.notifyAdmin = function (text) {
       // ================= تتبع آمن للطلبات =================
       function buildOrderCardHtml(o, publicOnly = false) {
         const isDone = o.status === 'done';
+        const isRej = o.status === 'rejected';
         const statusBadge = isDone
           ? `<span style="background:rgba(16,185,129,0.2); color:#34d399; padding:3px 9px; border-radius:8px; font-size:11px; font-weight:800;">تم التنفيذ ✅</span>`
+          : isRej ? `<span style="background:rgba(239,68,68,0.2); color:#f87171; padding:3px 9px; border-radius:8px; font-size:11px; font-weight:800;">مرفوض ❌</span>`
           : `<span style="background:rgba(245,158,11,0.2); color:#fbbf24; padding:3px 9px; border-radius:8px; font-size:11px; font-weight:800;">قيد التنفيذ ⏳</span>`;
         // لا نعرض أي بيانات شخصية أو بيانات تسليم في سجل التتبع العام.
         const privateDetails = publicOnly ? '' : `
           <div><strong>البيانات المسجلة:</strong> ${o.phone || '-'}</div>
-          ${o.adminReply ? `<div style="background:rgba(16,185,129,0.12); border:1px dashed rgba(16,185,129,0.45); border-radius:10px; padding:9px 11px; margin-top:8px; color:#6ee7b7; font-size:12.5px;"><div style="font-weight:900; color:#34d399; margin-bottom:2px;"><i class="fas fa-key"></i> بيانات التسليم / رد الإدارة:</div><div style="user-select:all; color:#fff; font-weight:700;">${o.adminReply}</div></div>` : ''}`;
+          ${o.adminReply ? `<div style="background:rgba(16,185,129,0.12); border:1px dashed rgba(16,185,129,0.45); border-radius:10px; padding:9px 11px; margin-top:8px; color:#6ee7b7; font-size:12.5px;"><div style="font-weight:900; color:#34d399; margin-bottom:2px;"><i class="fas fa-key"></i> ${isRej ? 'سبب الرفض:' : 'بيانات التسليم / رد الإدارة:'}</div><div style="user-select:all; color:#fff; font-weight:700;">${o.adminReply}</div></div>` : ''}`;
         const oid = o.orderId || o.id;
         const resendMsg = `🔔 *استعلام عن طلب - iSoft Store*\n🆔 رقم الطلب: ${oid}\n🛠️ الخدمة: ${o.tool} (${o.pkg})\n💰 المبلغ: ${o.price} جنيه`;
         const resendUrl = `https://wa.me/201041845043?text=${encodeURIComponent(resendMsg)}`;
