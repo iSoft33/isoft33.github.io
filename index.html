@@ -1170,6 +1170,7 @@ function toolPic(t) {
                     <button type="button" id="admTabOrders" onclick="switchAdminTab('orders')" style="flex:1; padding:8px 4px; border-radius:9px; border:none; background:#7c5cff; color:#fff; font-size:11.5px; font-weight:800; cursor:pointer;">الطلبات (<span id="admOrdersCount">0</span>)</button>
                     <button type="button" id="admTabTopups" onclick="switchAdminTab('topups')" style="flex:1; padding:8px 4px; border-radius:9px; border:none; background:#1e293b; color:#94a3b8; font-size:11.5px; font-weight:800; cursor:pointer;">شحن الرصيد (<span id="admTopupsCount">0</span>)</button>
                     <button type="button" id="admTabUsers" onclick="switchAdminTab('users')" style="flex:1; padding:8px 4px; border-radius:9px; border:none; background:#1e293b; color:#94a3b8; font-size:11.5px; font-weight:800; cursor:pointer;">العملاء (<span id="admUsersCount">0</span>)</button>
+                    <button type="button" id="admTabRemote" onclick="switchAdminTab('remote')" style="flex:1; padding:8px 4px; border-radius:9px; border:none; background:#1e293b; color:#94a3b8; font-size:11.5px; font-weight:800; cursor:pointer;">عن بُعد (<span id="admRemoteCount">0</span>)</button>
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -1185,6 +1186,9 @@ function toolPic(t) {
 
                 <!-- تبويب 3: العملاء والأرصدة -->
                 <div id="admViewUsers" style="display:none; max-height:55vh; overflow-y:auto;"></div>
+
+                <!-- تبويب 4: طلبات الخدمات عن بعد -->
+                <div id="admViewRemote" style="display:none; max-height:55vh; overflow-y:auto;"></div>
             </div>
         </div>
     </div>
@@ -2266,7 +2270,7 @@ function toolPic(t) {
       };
 
       window.switchAdminTab = (tab) => {
-        ['orders', 'topups', 'users'].forEach(t => {
+        ['orders', 'topups', 'users', 'remote'].forEach(t => {
           const btn = document.getElementById('admTab' + t.charAt(0).toUpperCase() + t.slice(1));
           const view = document.getElementById('admView' + t.charAt(0).toUpperCase() + t.slice(1));
           btn.style.background = (t === tab) ? '#7c5cff' : '#1e293b';
@@ -3104,11 +3108,52 @@ window.loadRemoteRequests = async function () {
   } catch (e) { console.error(e); box.innerHTML = ''; }
 };
 
-window.markRequestDone = async id => { try { await updateDoc(doc(db, 'serviceRequests', id), { status: 'done' }); } catch (e) { console.error(e); } window.loadRemoteRequests(); };
+window.markRequestDone = async id => { try { await updateDoc(doc(db, 'serviceRequests', id), { status: 'done' }); } catch (e) { console.error(e); } window.loadRemoteRequests(); window.loadAdminRemote(); };
 window.removeRequest = async (id, btn) => {
   if (btn.innerText !== 'دوس تاني للتأكيد') { btn.innerText = 'دوس تاني للتأكيد'; return; }
   try { await deleteDoc(doc(db, 'serviceRequests', id)); } catch (e) { console.error(e); }
-  window.loadRemoteRequests();
+  window.loadRemoteRequests(); window.loadAdminRemote();
+};
+window.loadAdminRemote = async function () {
+  const box = $q('admViewRemote');
+  if (!box) return;
+  await auth.authStateReady();
+  const u = auth.currentUser;
+  if (!(u && u.emailVerified && u.email === ADMIN_Q)) return;
+  box.innerHTML = '<div style="text-align:center; padding:15px; color:#94a3b8; font-size:12px;">جاري تحميل الطلبات...</div>';
+  try {
+    const snap = await getDocs(query(collection(db, 'serviceRequests'), orderBy('createdAt', 'desc'), limit(200)));
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    $q('admRemoteCount').innerText = rows.filter(r => r.status !== 'done').length;
+    box.innerHTML = rows.map(r => {
+      const done = r.status === 'done';
+      return `
+      <div style="background:#070b14; border:1px solid ${done ? 'rgba(16,185,129,0.35)' : 'rgba(245,158,11,0.45)'}; border-radius:12px; padding:10px; margin-bottom:8px; font-size:12px; line-height:1.7;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:#b3a1ff;">${escQ(r.name)}</strong>
+          <span style="padding:2px 8px; border-radius:6px; font-size:10.5px; font-weight:800; background:${done ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)'}; color:${done ? '#34d399' : '#fbbf24'};">${done ? 'تم التواصل ✅' : 'جديد ⏳'}</span>
+        </div>
+        <div><strong>الخدمة:</strong> ${escQ(r.serviceName)}</div>
+        <div style="color:#cbd5e1; white-space:pre-wrap;"><strong>التفاصيل:</strong> ${escQ(r.details)}</div>
+        <div><strong>رقم العميل:</strong> <span style="color:#fff;">${escQ(r.phone)}</span> — <a href="${escQ(waLink(r.phone))}" target="_blank" style="color:#25D366;">واتساب</a></div>
+        <div><strong>رقم التحويل:</strong> <span style="color:#fbbf24;">${escQ(r.fromPhone)}</span> • <span style="color:#34d399; font-weight:800;">${escQ(r.fee ?? 20)} جنيه</span></div>
+        <div style="font-size:10px; color:#64748b;">${escQ(whenQ(r.createdAt))}</div>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          ${done ? '' : `<button class="btn-full" style="padding:6px;" onclick="markRequestDone('${escQ(r.id)}')">تم التواصل</button>`}
+          <button class="btn-full" style="padding:6px; background:#dc2626; color:#fff;" onclick="removeRequest('${escQ(r.id)}', this)">حذف</button>
+        </div>
+      </div>`;
+    }).join('') || '<div style="text-align:center; padding:20px; color:#94a3b8; font-size:12px;">لا توجد طلبات خدمات عن بُعد حتى الآن</div>';
+  } catch (e) {
+    console.error(e);
+    box.innerHTML = '<div style="text-align:center; padding:20px; color:#f87171; font-size:12px;">تعذّر تحميل الطلبات (كود: ' + escQ(e && e.code ? e.code : 'unknown') + ')</div>';
+  }
+};
+
+const _origLoadAdminData = window.loadAdminData;
+window.loadAdminData = async function () {
+  if (_origLoadAdminData) { try { await _origLoadAdminData(); } catch (e) { console.error(e); } }
+  await window.loadAdminRemote();
 };
 </script>
 </body>
