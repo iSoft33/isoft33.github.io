@@ -2596,7 +2596,7 @@ function toolPic(t) {
           await syncUserFromCloud();
         } catch (e) {
           console.error(e);
-          alert('الطلب ماتسجلش، حاول تاني أو كلمنا على واتساب');
+          alert('الطلب ماتسجلش، حاول تاني أو كلمنا على واتساب\n(كود الخطأ: ' + (e && e.code ? e.code : 'unknown') + ')');
           return;
         }
 
@@ -3073,7 +3073,7 @@ window.submitRemoteRequest = async function () {
     window.loadRemoteRequests();
   } catch (e) {
     console.error(e);
-    msg('<span style="color:#f87171;">الطلب ماتبعتش، حاول تاني</span>');
+    msg('<span style="color:#f87171;">الطلب ماتبعتش، حاول تاني (كود الخطأ: ' + escQ(e && e.code ? e.code : 'unknown') + ')</span>');
   }
   btn.disabled = false;
 };
