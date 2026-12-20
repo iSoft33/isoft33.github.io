@@ -2616,7 +2616,7 @@ window.notifyAdmin = function (text) {
           await syncUserFromCloud();
         } catch (e) {
           console.error(e);
-          alert('الطلب ماتسجلش، حاول تاني أو كلمنا على واتساب\n(كود الخطأ: ' + (e && e.code ? e.code : 'unknown') + ')');
+          alert('الطلب ماتسجلش، حاول تاني أو كلمنا على واتساب\n(كود الخطأ: ' + (e && e.code ? e.code : 'unknown') + ')\n[' + (user ? 'مسجل' : 'زائر') + ' | دفع:' + currentPayMethod + ' | سعر:' + finalOrderPrice + ' | نقاط:' + pointsUsed + ' | كسب:' + earnedPts + ']');
           return;
         }
 
