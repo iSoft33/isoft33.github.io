@@ -10,6 +10,13 @@
     <meta name="author" content="iSoft33">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="googlebot" content="index, follow">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="iSoft">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#05050a">
     <meta name="color-scheme" content="dark">
 
@@ -3219,6 +3226,11 @@ window.loadAdminData = async function () {
   if (_origLoadAdminData) { try { await _origLoadAdminData(); } catch (e) { console.error(e); } }
   await window.loadAdminRemote();
 };
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
 </script>
 </body>
 </html>
