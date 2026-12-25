@@ -1733,7 +1733,7 @@ function toolPic(t) {
 
                         <div style="background:rgba(251,191,36,0.1); border:1px dashed rgba(251,191,36,0.45); border-radius:12px; padding:10px; margin-bottom:14px;">
                             <div style="font-size:11.5px; color:var(--text-muted);">تكلفة الخدمة عن بُعد:</div>
-                            <div style="font-size:22px; font-weight:900; color:#fbbf24; margin-top:2px;">20 جنيه</div>
+                            <div style="font-size:22px; font-weight:900; color:#fbbf24; margin-top:2px;">40 جنيه</div>
                         </div>
 
                         <div class="form-group" style="text-align:right;">
@@ -1753,7 +1753,7 @@ function toolPic(t) {
                             <textarea id="rqDetails" class="form-control" rows="4" maxlength="1000" placeholder="موديل الجهاز، الإصدار، المشكلة بالتفصيل..."></textarea>
                         </div>
                         <div class="vf-box" style="text-align:right;">
-                            <div style="font-size: 12px; color: #cfc4ff;">حوّل 20 جنيه على رقم فودافون كاش:</div>
+                            <div style="font-size: 12px; color: #cfc4ff;">حوّل 40 جنيه على رقم فودافون كاش:</div>
                             <div class="vf-num">
                                 <span>01505710468</span>
                                 <button class="copy-btn" onclick="copyVf()"><i class="fas fa-copy"></i> نسخ</button>
@@ -1768,7 +1768,7 @@ function toolPic(t) {
                             <i class="fas fa-paper-plane" style="font-size:16px;"></i>
                             إرسال الطلب
                         </button>
-                        <div style="font-size:11px; color:var(--text-muted); margin-top:8px;">بعد ما تحوّل الـ 20 جنيه وتبعت الطلب، حد من الفريق هيتواصل معاك على الرقم اللي كتبته.</div>
+                        <div style="font-size:11px; color:var(--text-muted); margin-top:8px;">بعد ما تحوّل الـ 40 جنيه وتبعت الطلب، حد من الفريق هيتواصل معاك على الرقم اللي كتبته.</div>
                         <div id="rqAdminList" style="margin-top:16px; text-align:right;"></div>
                     </div>
                 `;
@@ -3140,9 +3140,9 @@ window.submitRemoteRequest = async function () {
   const btn = $q('rqBtn'); btn.disabled = true;
   try {
     await addDoc(collection(db, 'serviceRequests'), {
-      uid: u.uid, name, phone, fromPhone, serviceName, details, fee: 20, status: 'new', createdAt: Date.now()
+      uid: u.uid, name, phone, fromPhone, serviceName, details, fee: 40, status: 'new', createdAt: Date.now()
     });
-    window.notifyAdmin('🛠 طلب خدمة عن بُعد\nالاسم: ' + name + '\nالخدمة: ' + serviceName + '\nرقم العميل: ' + phone + '\nمحول من: ' + fromPhone + ' (20 جنيه)\n' + details.slice(0, 300));
+    window.notifyAdmin('🛠 طلب خدمة عن بُعد\nالاسم: ' + name + '\nالخدمة: ' + serviceName + '\nرقم العميل: ' + phone + '\nمحول من: ' + fromPhone + ' (40 جنيه)\n' + details.slice(0, 300));
     ['rqService', 'rqDetails'].forEach(i => $q(i).value = '');
     msg('<span style="color:#34d399;">وصل طلبك ✅ حد من الفريق هيتواصل معاك قريب</span>');
     window.loadRemoteRequests();
@@ -3231,6 +3231,36 @@ window.loadAdminData = async function () {
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
+</script>
+<!-- intro + card animations -->
+<style>
+#isIntro{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:radial-gradient(circle,#4a3d2a,#0b0906 70%);transition:opacity .5s}
+#isIntro b{color:#e2bc6a;font-size:44px;animation:isUp 1.4s both}
+#isIntro button{background:#0008;color:#fff;border:1px solid #e2bc6a;border-radius:30px;padding:8px 24px}
+@keyframes isUp{from{opacity:0;transform:scale(.7)}}
+</style>
+<script>
+(()=>{
+ let seen=false;
+ try{seen=sessionStorage.getItem('isIntro');sessionStorage.setItem('isIntro','1')}catch(e){}
+ if(!seen){
+  const d=document.createElement('div');d.id='isIntro';
+  d.innerHTML='<b>iSoft Store</b><button type="button">تخطي</button>';
+  const close=()=>{d.style.opacity=0;setTimeout(()=>d.remove(),500)};
+  d.querySelector('button').onclick=close;
+  document.body.appendChild(d);setTimeout(close,2500);
+ }
+ if(!('IntersectionObserver' in window)||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const sel='.tool-card,.box-card,.tablet-card,.pkg-card,.review-card',done=new WeakSet();
+ const io=new IntersectionObserver(list=>list.forEach(e=>{
+  if(!e.isIntersecting)return;
+  io.unobserve(e.target);
+  e.target.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:600,easing:'ease-out'});
+ }));
+ const scan=()=>document.querySelectorAll(sel).forEach(c=>{if(!done.has(c)){done.add(c);io.observe(c)}});
+ scan();
+ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
