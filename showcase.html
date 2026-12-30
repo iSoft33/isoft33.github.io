@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>iSoft33</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:#07080a;color:#f5f2ec;font-family:Alexandria,system-ui,sans-serif}
+#track{height:600vh}#stage{position:fixed;inset:0;overflow:hidden;perspective:1100px}canvas{position:absolute;inset:0}
+.s{position:absolute;inset:0;opacity:0;transform-style:preserve-3d;pointer-events:none}
+.glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,var(--c),transparent 62%);opacity:.45}
+.txt{position:absolute;bottom:11vh;right:7vw;left:7vw}h1,h2{font-size:clamp(40px,11vw,104px);font-weight:900;line-height:1.25}p{font-size:clamp(15px,4vw,21px);color:#c9c4bb;line-height:1.8;max-width:30em;margin-top:8px}
+.obj{position:absolute;top:36%;left:50%;width:0;height:0;transform-style:preserve-3d}
+.l{position:absolute;left:0;top:0;transform:translate(-50%,-50%) translateZ(var(--z));border-radius:var(--r);width:var(--w);height:var(--h);background:#2a2d33;border:1px solid #4a4f58}
+.f{background:linear-gradient(150deg,var(--c),#0b0d10 65%);display:grid;place-items:center;font:900 34px Alexandria,sans-serif;direction:ltr;border:6px solid #16181c}
+a.btn{display:inline-block;margin-top:18px;background:#ff8a3d;color:#140d06;font-weight:700;padding:14px 30px;border-radius:99px;text-decoration:none;pointer-events:auto}
+small{position:fixed;top:18px;left:20px;font-size:12px;color:#aaa;z-index:2}b.logo{position:fixed;top:14px;right:20px;font-size:22px;z-index:2;direction:ltr}b.logo i{color:#ff8a3d;font-style:normal}
+</style></head><body><b class="logo">i<i>Soft</i>33</b><small>By Yousif Shiha</small><div id="track"></div><div id="stage"><canvas></canvas></div>
+<script>
+const S=[
+['#ff8a3d',[230,230,56,'iSoft'],'iSoft','كل اللي جهازك ولعبتك محتاجينه في مكان واحد. انزل وشوف.'],
+['#3d8bff',[190,390,34,'iOS'],'سوفت وير','أدوات إيجار وتفعيلات وكريدت لصيانة الموبايلات.'],
+['#2fd3a0',[300,400,22,'TAB'],'التابلت','خدمات تابلت بمتابعة طلبك خطوة بخطوة.'],
+['#ffc53d',[220,220,110,'UC'],'شحن ألعاب','شدات ببجي وجواهر فري فاير.'],
+['#a9c4ff',[260,170,85,'iCloud'],'خدمات Apple','خدمات آبل وآيكلود.'],
+['#ff8a3d',null,'اطلب دلوقتي','اختار خدمتك وتابع طلبك من المتجر.']];
+const stage=document.getElementById('stage');
+const els=S.map(([c,o,t,p],i)=>{const s=document.createElement('section');s.className='s';s.style.setProperty('--c',c);
+let h='<div class="glow"></div>';
+if(o){const[w,ht,r,label]=o;h+='<div class="obj">';for(let z=-18;z<=18;z+=3)h+=`<div class="l ${z==18?'f':''}" style="--w:${w}px;--h:${ht}px;--r:${r}px;--z:${z}px">${z==18?label:''}</div>`;h+='</div>'}
+h+=`<div class="txt"><${i?'h2':'h1'}>${t}</${i?'h2':'h1'}><p>${p}</p>${i==S.length-1?'<a class="btn" href="index.html">ادخل المتجر</a>':''}</div>`;
+s.innerHTML=h;stage.appendChild(s);return s});
+const cv=document.querySelector('canvas'),x=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const stars=Array.from({length:240},()=>[Math.random()*2-1,Math.random()*2-1,Math.random()]);
+let cur=0;
+function frame(){
+const W=innerWidth,H=innerHeight;if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
+const goal=scrollY/Math.max(1,document.documentElement.scrollHeight-H)*(S.length-1);cur+=(goal-cur)*(still?1:.08);
+x.clearRect(0,0,W,H);
+for(const[a,b,z]of stars){const d=((z-(still?0:cur*.45))%1+1)%1+.05,px=W/2+a*W*.35/d,py=H*.4+b*H*.3/d;x.fillStyle=`rgba(255,214,180,${Math.max(0,1-d)})`;x.beginPath();x.arc(px,py,.7/d,0,7);x.fill()}
+els.forEach((s,i)=>{const d=cur-i,v=Math.max(0,1-Math.abs(d)*1.7);s.style.opacity=v;s.style.visibility=v?'visible':'hidden';
+const o=s.querySelector('.obj');if(o)o.style.transform=`translateZ(${d*700}px) rotateY(${d*140-22}deg) rotateX(${8-d*30}deg)`;
+s.querySelector('.txt').style.transform=`translateY(${-d*120}px)`;const b=s.querySelector('a');if(b)b.style.pointerEvents=v>.5?'auto':'none'});
+requestAnimationFrame(frame)}
+frame();
+</script></body></html>
